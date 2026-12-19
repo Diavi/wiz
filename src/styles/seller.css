@@ -1,0 +1,185 @@
+/* The Seller Centre (seller.html). */
+
+/* seller centre (seller.html) */
+.sc-hero .chk {
+  margin-bottom: 12px;
+}
+.sc-rules {
+  margin: 6px 0 12px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.sc-rules li {
+  margin: 4px 0;
+}
+.sc-h3 {
+  margin-top: 18px;
+}
+.sc-ok {
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 14px;
+}
+.sc-who {
+  text-align: center;
+  margin: 4px 0 8px;
+}
+.sc-who .lnk {
+  min-height: 32px;
+  padding: 0;
+  font-size: 12.5px;
+}
+.sc-foot {
+  text-align: center;
+  margin: 18px 0 0;
+}
+/* one line under the Seller Centre header: who the page is for */
+.sc-role {
+  margin: 2px 0 12px;
+  color: var(--mute);
+}
+.sc-no {
+  background: #fde4e1;
+  color: var(--bad);
+}
+.tag.sc-wait {
+  background: #fff1cc;
+  color: #6b4a00;
+}
+.tag.sc-no {
+  background: #fde4e1;
+  color: var(--bad);
+}
+.sci {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.card > .go + .sci,
+.card > .sci:first-child {
+  border-top: 0;
+}
+.sci img,
+.sci-ph {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--line);
+  display: block;
+}
+/* A seller's order on the Seller Centre: code, date, state, their lines, then Mark ready */
+.sco {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.sco:first-of-type {
+  border-top: 0;
+}
+.sco-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.sco-l {
+  margin: 8px 0 6px;
+  padding-left: 18px;
+}
+.sco-l li {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.sci b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.sci .tag {
+  margin-left: 4px;
+}
+.sci .acts {
+  margin-top: 8px;
+}
+.sci .acts button {
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.sc-why {
+  margin: 4px 0 0;
+  color: var(--bad);
+}
+.sc-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  margin: 0 0 8px;
+}
+/* the seller's item form: five numbered parts */
+.sc-part {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+#itf > .sc-part:first-child {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+.sc-part span {
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--acc2);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+}
+/* a paused shop: adding and changing items is locked */
+.sc-lock {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.acc form label.sc-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.sc-check input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: var(--acc2);
+}
+.app #sc .sttabs {
+  margin: 0 0 12px;
+}
+.app #sc .go {
+  width: 100%;
+  margin-top: 14px;
+}
+.app #sc form label {
+  margin-top: 12px;
+}
+.app #sc .card > .go:first-child {
+  margin-top: 0;
+}

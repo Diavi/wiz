@@ -1,0 +1,534 @@
+/* Reviews, the product list and cards, the payment number box, and the terms page. */
+
+/* Small layout fixes */
+.app .ex {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--acc2);
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-weight: 500;
+}
+.app .when {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.app .when h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.app .when span {
+  display: block;
+}
+.app .when .ici {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--acc2);
+  flex: none;
+}
+.app .proof h2 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.app .prow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin: 0 0 14px;
+  scroll-snap-type: x mandatory;
+}
+.app .prow figure {
+  margin: 0;
+  flex: 0 0 150px;
+  scroll-snap-align: start;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.app .prow img {
+  display: block;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  background: var(--soft);
+}
+.app .prow figcaption {
+  font-size: 12.5px;
+  padding: 7px 9px;
+  line-height: 1.35;
+}
+/* Reviews: approved buyer reviews on Home, and the review form on Track once an order is delivered */
+.app .revs h2 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.app .rvrow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin: 0 0 14px;
+  scroll-snap-type: x mandatory;
+}
+.app .rv {
+  margin: 0;
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+}
+.app .rv p {
+  margin: 6px 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.app .rv figcaption {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.app .stars {
+  color: #b37f00;
+  letter-spacing: 1px;
+}
+.app .starpick {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0;
+}
+.app .starpick label {
+  display: inline-block;
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+  text-transform: none;
+  line-height: 1;
+  color: var(--line);
+  cursor: pointer;
+  padding: 4px;
+  position: relative;
+}
+.app .starpick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.app .starpick label:has(~ label input:checked),
+.app .starpick label:has(input:checked) {
+  color: #e0a100;
+}
+.app .starpick input:focus-visible + span {
+  outline: 2px solid var(--acc2);
+  border-radius: 6px;
+}
+.app #rvf h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.app #rvf textarea,
+.app #rvf input#rvn {
+  width: 100%;
+  margin: 0 0 8px;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.app .promise h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.app .promise ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.app .promise li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+.app .promise li .ic {
+  color: var(--acc2);
+  flex: none;
+  margin-top: 2px;
+}
+.app .promise p {
+  margin: 0;
+}
+
+/* Products list */
+.app .cat .small {
+  margin: 0 0 10px;
+}
+.app .cgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+@media (min-width: 900px) {
+  .app .cgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* A product card, top to bottom: photo (same square for every item, nothing on top of it), badge, name (2 lines at most),
+   price, small grey details, then the button with the shop link under it. .pb spreads the top part and the buttons apart,
+   so every button in a row sits at the same height. */
+.app .pc {
+  position: relative;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s;
+}
+.app .pc:active {
+  transform: scale(0.98);
+}
+/* the whole card opens the item: the name's link is stretched over the card; the buttons sit above it */
+.app .pc a.pn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.app .pc button {
+  position: relative;
+  z-index: 2;
+}
+.app .pc .pim {
+  position: relative;
+}
+.app .pprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+.app .pc button.pqa {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.app .pc button.pqa .ic {
+  width: 20px;
+  height: 20px;
+}
+.app .pc .pmeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.app .pc .pst {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+.app .pc .pdy .ic,
+.app .pc .pwz .ic,
+.app .pc .prs .ic {
+  width: 13px;
+  height: 13px;
+}
+.app .pc button.pwb {
+  margin-top: 6px;
+}
+.app .pc.ws .pprow {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.app .pc .pim {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--soft);
+}
+.app .pc img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.app .pb {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+}
+.app .pc .pbadge {
+  align-self: flex-start;
+}
+.app .pc .pmeta > * {
+  overflow-wrap: anywhere;
+}
+.app .pc .pn {
+  font-size: 15px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.app .pp {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.app .pp small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.app .pmeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+.app .pc .pmeta > * {
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--mute);
+}
+.app .pc .pmeta .pof,
+.app .pc .pmeta .pph,
+.app .pc .pmeta .pwz {
+  color: var(--acc2);
+  font-weight: 600;
+  min-height: 0;
+  padding: 0;
+}
+.app .pc button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Products, phone first (Dec 16) */
+.app .crow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 0 8px;
+  margin: 0 0 14px;
+}
+.app .rc {
+  flex: 0 0 140px;
+  scroll-snap-align: start;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+.app .rc img {
+  display: block;
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  background: var(--soft);
+}
+.app .rc .pn {
+  font-size: 13.5px;
+  padding: 7px 9px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.app .rc b {
+  font-size: 15px;
+  padding: 2px 9px 9px;
+}
+#v-prod > .small {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+/* category buttons: one row you swipe sideways (no scrollbar), stuck just under the top bar while you scroll the products */
+.app .chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 0 10px;
+  margin: 0 0 4px;
+}
+.app .chips::-webkit-scrollbar {
+  display: none;
+}
+.app #cchips {
+  position: sticky;
+  top: var(--hh, 66px);
+  z-index: 30;
+  margin: 0 -18px 6px;
+  padding: 8px 18px;
+  background: rgba(247, 247, 242, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (min-width: 900px) {
+  .app #cchips {
+    margin: 0 -32px 6px;
+    padding: 8px 32px;
+  }
+}
+.app .chips button {
+  flex: none;
+  min-height: 44px;
+  border-radius: 99px;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.app .chips button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--pan);
+  border-color: var(--ink);
+}
+
+/* Product trust lines (Dec 16) */
+.app .prs,
+.app .pph,
+.app .pad {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.app .prs .ic {
+  width: 14px;
+  height: 14px;
+  color: #e5a00d;
+}
+.app .pph {
+  color: var(--acc2);
+  font-weight: 600;
+}
+.app .pph .ic {
+  width: 14px;
+  height: 14px;
+}
+.app .pof {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.app .pof .ic {
+  width: 14px;
+  height: 14px;
+}
+#bchips:empty {
+  display: none;
+}
+.app .pad {
+  color: var(--ink);
+}
+.app .rc .prs {
+  padding: 0 9px 9px;
+  margin-top: -6px;
+}
+
+/* Transaction number box under "How to pay" */
+.reff {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.reff label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.refrow {
+  display: flex;
+  gap: 8px;
+}
+.refrow input {
+  flex: 1;
+  min-width: 0;
+}
+.refrow button {
+  flex: none;
+  min-height: 46px;
+  padding: 0 18px;
+}
+.refok {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--chip);
+}
+.refok button {
+  margin-top: 8px;
+  min-height: 40px;
+}
+/* Terms and privacy page: one narrow column, easy to read on a phone or a computer */
+.doc {
+  max-width: 680px;
+  padding-bottom: 48px;
+}
+.doc h2 {
+  font-size: 18px;
+  margin: 24px 0 6px;
+}
+.doc p,
+.doc li {
+  line-height: 1.6;
+}
+.doc ul {
+  padding-left: 20px;
+  margin: 0;
+}
+.doc li {
+  margin: 0 0 6px;
+}
+
+/* Store (Dec 17): For me / Wholesale switch, search, the "can't find it" link card, wholesale quote list */
+.app .hero {
+  margin-bottom: 12px;
+}

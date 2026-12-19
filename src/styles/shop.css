@@ -1,0 +1,1418 @@
+/* The shop (index.html): the top bar, screens, bag, checkout, tracking, tabs, and the wider layout for computers. */
+
+/* ---------- Part 2: the shop (index.html) ---------- */
+.ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+/* one phone-width column, also on a computer; room at the bottom for the tab bar */
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 18px calc(96px + env(safe-area-inset-bottom));
+}
+/* the top bar stays on screen while you scroll: see-through with a blur, and a thin line once the page has moved (app.js adds .scrolled).
+   The blur sits on ::before, so the bottom tab bar inside it can still stick to the bottom of the screen. */
+.app .top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 12px;
+  padding: 12px 0 10px;
+}
+.app .top::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: rgba(247, 247, 242, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.app .top.scrolled::before {
+  border-bottom-color: var(--line);
+}
+.app .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  flex: none;
+}
+/* small phones (under 400px wide): a smaller logo and language switch, so the top bar fits */
+@media (max-width: 399px) {
+  .app .logo {
+    font-size: 20px;
+    gap: 8px;
+  }
+  .app .lsq {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+  .app .top .seg button {
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+}
+.lsq {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--acc);
+  display: grid;
+  place-items: center;
+  color: var(--onacc);
+}
+.lsq .ic {
+  width: 24px;
+  height: 24px;
+}
+.app .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--pan);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.app .pill .ic {
+  width: 15px;
+  height: 15px;
+}
+.app .pill.soft {
+  background: var(--soft);
+  border-color: var(--soft);
+  color: var(--acc2);
+  font-size: 11px;
+  min-height: 28px;
+  padding: 4px 10px;
+}
+.badge {
+  display: inline-block;
+  background: var(--acc);
+  color: var(--onacc);
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.app .card {
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 16px;
+  margin: 0 0 14px;
+}
+.app .note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--soft);
+  color: var(--acc2);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.app .note .ic {
+  margin-top: 1px;
+}
+#bag.note,
+#shops .note,
+#payinfo,
+#tnote {
+  display: block;
+}
+#shops .note b {
+  display: block;
+  margin-bottom: 2px;
+}
+.app .sub {
+  color: var(--mute);
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.app .sh {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin: 24px 0 10px;
+}
+.app .sh h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.sl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--mute);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+.app footer {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+#mine {
+  margin: 0 0 14px;
+}
+#mine .btn {
+  width: 100%;
+}
+
+/* hero */
+.hero {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 22px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 14px;
+}
+.hero h1 {
+  font-size: 24px;
+  line-height: 28px;
+  margin: 10px 0 6px;
+  color: #fff;
+}
+.hero h1 span {
+  display: block;
+  text-wrap: balance;
+}
+.hero p {
+  margin: 0;
+  color: var(--nmute);
+  font-size: 13px;
+}
+.hart {
+  width: 104px;
+  height: 104px;
+}
+@media (max-width: 380px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hart {
+    display: none;
+  }
+}
+
+/* estimate card on the shop screen */
+.ch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ch h2 {
+  margin: 0;
+}
+.ici {
+  width: 34px;
+  height: 34px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--acc2);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+  margin-bottom: 10px;
+  color: var(--mute);
+}
+.field textarea {
+  border: 0;
+  background: transparent;
+  padding: 12px 0;
+  min-height: 46px;
+  resize: none;
+}
+.field:focus-within {
+  outline: 3px solid var(--sel);
+}
+.field textarea:focus-visible {
+  outline: 0;
+}
+button.go {
+  width: 100%;
+  justify-content: space-between;
+  padding: 12px 15px;
+  min-height: 50px;
+}
+#pmsg:empty {
+  display: none;
+}
+#estcard .small {
+  margin: 8px 0 0;
+}
+
+/* markets by country, and the apps inside the chosen one */
+.mkts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.mkt {
+  display: block;
+  text-align: left;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  min-height: 0;
+  font-weight: 400;
+}
+.mkt[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--sel);
+}
+.mkt .mt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 15px;
+}
+.mkt .cur {
+  background: var(--chip);
+  color: var(--mute);
+  border-radius: 99px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.mkt[aria-pressed="true"] .cur {
+  background: var(--acc);
+  color: var(--onacc);
+}
+.mkt .ms {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mute);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mkt .soon {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  margin-top: 4px;
+  letter-spacing: 0.03em;
+}
+.mkt[aria-pressed="true"] .soon {
+  color: var(--acc2);
+}
+.mstores h3 {
+  margin: 0 0 2px;
+}
+.mstores > .small {
+  margin: 0 0 6px;
+}
+.sto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+}
+.mstores > .small + .sto {
+  border-top: 0;
+}
+.sto .sq {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--chip);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  flex: none;
+}
+.sto .sn {
+  font-weight: 700;
+  font-size: 14px;
+  display: block;
+}
+.sto .sd {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+}
+.sto > .ic,
+.sto > .tag {
+  margin-left: auto;
+  color: var(--mute);
+}
+.sto.off .sq {
+  opacity: 0.6;
+}
+#bulkline {
+  margin: 0 0 6px;
+}
+
+/* checks, shops and partners */
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+}
+.tile .num {
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--acc2);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.tile h3 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.tile p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.tile .btn {
+  margin-top: 10px;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 13px;
+  width: 100%;
+}
+.tile.off {
+  opacity: 0.7;
+}
+.chk {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.chk li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.chk li:first-child {
+  border-top: 0;
+}
+.chk .num {
+  width: 28px;
+  height: 28px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--acc2);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.chk h3 {
+  margin: 2px 0 2px;
+  font-size: 15px;
+}
+.chk p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+@media (max-width: 360px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* the total bar on the shop screen, sitting above the tabs */
+.sbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  width: min(100% - 24px, 496px);
+  z-index: 6;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 16px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px -12px #0006;
+}
+.sbar .small {
+  color: var(--nmute);
+}
+.sbar b {
+  display: block;
+  font-size: 18px;
+}
+.sbar button {
+  min-height: 42px;
+}
+/* while the total bar shows, leave room under the last products so the bar never covers them */
+body:has(#sbar:not(.hide)) .app {
+  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px) {
+  body:has(#sbar:not(.hide)) .app {
+    padding-bottom: 110px;
+  }
+}
+
+/* screen top bar with the back button */
+.bar2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.bar2 b {
+  font-size: 17px;
+  margin-right: auto;
+}
+.back {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  flex: none;
+}
+
+/* items on the estimate screen */
+.item {
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.item .ih {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.item .ih select {
+  width: auto;
+  min-height: 32px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--acc2);
+  background: var(--soft);
+  border-color: var(--soft);
+  border-radius: 99px;
+}
+.item .ih .n {
+  color: var(--mute);
+  font-size: 12px;
+  margin-right: auto;
+}
+.item .x {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border-radius: 10px;
+}
+.item .lk {
+  font-size: 14px;
+  min-height: 42px;
+  margin-bottom: 8px;
+}
+.item .ir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.item .ir input {
+  min-height: 48px;
+  font-size: 17px;
+}
+/* quantity: big - and + buttons around the number */
+.step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.step button {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 22px;
+  background: var(--chip);
+}
+.app .step input {
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  padding: 0;
+  -moz-appearance: textfield;
+}
+.step input::-webkit-inner-spin-button,
+.step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* size: 3 big buttons, the chosen one is lit */
+.sz {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sz button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 9px 10px;
+  min-height: 56px;
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 400;
+}
+.sz button b {
+  font-size: 14px;
+}
+.sz button span {
+  font-size: 11.5px;
+  color: var(--mute);
+  line-height: 1.25;
+}
+.sz button[aria-pressed="true"] {
+  background: var(--soft);
+  border: 2px solid var(--acc2);
+}
+.sz button[aria-pressed="true"] span {
+  color: var(--acc2);
+}
+.empty {
+  background: var(--pan);
+  border: 1px dashed var(--sel);
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: var(--mute);
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+button.ghost {
+  width: 100%;
+  border-style: dashed;
+  background: transparent;
+  margin-bottom: 6px;
+}
+#nudge {
+  margin: 0 0 4px;
+  color: var(--acc2);
+  font-weight: 600;
+}
+#nudge:empty {
+  display: none;
+}
+
+/* navy cards: the total and the tracking status */
+.navy {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 19px;
+  padding: 16px;
+  margin: 8px 0 14px;
+}
+.navy .nh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.navy .lbl {
+  color: var(--nmute);
+}
+.navy .big {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin: 12px 0 4px;
+  line-height: 1;
+}
+.navy .big em {
+  font-style: normal;
+  color: var(--acc);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.navy .rate {
+  color: var(--nmute);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.navy .rate:empty {
+  display: none;
+}
+.navy .dep {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--navy2);
+}
+.navy .dep span {
+  display: block;
+  font-size: 11px;
+  color: var(--nmute);
+}
+.navy .dep b {
+  font-size: 20px;
+}
+
+/* cost breakdown */
+.ch2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.ch2 h2 {
+  margin: 0;
+}
+.brk {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.brk li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.brk li:first-child {
+  border-top: 0;
+}
+.brk li span:last-child {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* order button bar on the estimate screen */
+.obar {
+  position: sticky;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 10px;
+  margin-top: 8px;
+  text-align: center;
+  z-index: 5;
+  box-shadow: 0 -6px 24px -18px #0005;
+}
+.obar .small {
+  margin: 6px 0 0;
+}
+.obt {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.obt b {
+  color: var(--ink);
+  font-size: 16px;
+}
+#done h2 {
+  margin: 10px 0 6px;
+}
+.code {
+  background: var(--soft);
+  color: var(--acc2);
+  border-radius: 8px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+#done .acts {
+  margin: 6px 0 10px;
+}
+#payinfo h3,
+#tpay h3 {
+  margin: 0 0 6px;
+}
+
+/* tracking */
+.tform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tform input {
+  background: var(--pan);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  align-items: center;
+}
+.chips:empty {
+  display: none;
+}
+.chips button {
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: var(--chip);
+  border-color: var(--chip);
+}
+.route {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0 14px;
+}
+.route b {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.route span {
+  font-size: 11.5px;
+  color: var(--nmute);
+}
+.route .r {
+  text-align: right;
+}
+#rfrom,
+#rto {
+  min-width: 0;
+  max-width: 38vw;
+}
+#rfrom span,
+#rto span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.route .line {
+  position: relative;
+  height: 30px;
+}
+.route .line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 2px;
+  background: var(--navy2);
+}
+.route .line i {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  height: 2px;
+  background: var(--acc);
+  width: 0;
+}
+.route .plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  background: var(--acc);
+  color: var(--onacc);
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+}
+.route .plane .ic {
+  width: 15px;
+  height: 15px;
+}
+.nrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--navy2);
+  padding-top: 12px;
+  font-size: 13px;
+}
+.nrow > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nmute);
+}
+.nrow .ic {
+  color: var(--acc);
+  width: 16px;
+  height: 16px;
+}
+.nrow b {
+  font-size: 15px;
+}
+.tl {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.tl li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.tl li:first-child {
+  border-top: 0;
+}
+.tl li > div {
+  grid-column: 2;
+}
+.tl .dot {
+  grid-row: 1 / span 9;
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: var(--chip);
+  color: var(--mute);
+}
+.tl .dot .ic {
+  width: 15px;
+  height: 15px;
+}
+.tl li.now .dot {
+  background: var(--acc);
+  color: var(--onacc);
+}
+.tl li.done .dot {
+  background: var(--soft);
+  color: var(--acc2);
+}
+.tl h3 {
+  margin: 0;
+  font-size: 14.5px;
+}
+.tl .when {
+  font-size: 12px;
+  color: var(--mute);
+}
+.tl li.up h3 {
+  color: var(--mute);
+}
+.tl .pics {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.tl .pics img {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.help {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--soft);
+  color: var(--acc2);
+  border-radius: 14px;
+  padding: 13px 14px;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.help span {
+  margin-right: auto;
+}
+
+/* account: saved orders */
+.acco {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  min-height: 58px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.acco b {
+  display: block;
+  font-size: 15px;
+}
+.acco > .ic:last-child {
+  margin-left: auto;
+  color: var(--mute);
+}
+
+/* bottom tab bar */
+nav.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--pan);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+nav.tabs a {
+  flex: 1;
+  max-width: 130px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--mute);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+nav.tabs a .ic {
+  width: 46px;
+  height: 30px;
+  padding: 5px 13px;
+  border-radius: 99px;
+}
+nav.tabs a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 800;
+}
+nav.tabs a[aria-current="page"] .ic {
+  background: var(--acc);
+  color: var(--onacc);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route .line i,
+  .route .plane {
+    transition: all 0.6s ease;
+  }
+}
+
+/* ---------- Dec 14: simpler for people new to online shopping ----------
+   Bigger words, no small capital labels, both languages always visible,
+   a 3-step "How it works", one-tap Paste, and long parts folded away. */
+.app {
+  font-size: 16px;
+}
+.app .small {
+  font-size: 13.5px;
+}
+.app label {
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.app .lbl,
+.app .sl {
+  font-size: 12px;
+}
+.app .hint {
+  margin: 6px 0 0;
+}
+nav.tabs a {
+  font-size: 12.5px;
+}
+
+/* language: both choices always on screen */
+.seg {
+  display: inline-flex;
+  background: var(--chip);
+  border-radius: 99px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--pan);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0002;
+}
+
+/* how it works */
+.how {
+  margin: 0 0 14px;
+}
+.how h2 {
+  font-size: 19px;
+  margin: 4px 0 10px;
+}
+.how ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.how li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 11px 12px;
+}
+.how .hn {
+  width: 26px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--navy);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.how .hi {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--acc2);
+  display: grid;
+  place-items: center;
+}
+.how .hi .ic {
+  width: 21px;
+  height: 21px;
+}
+.how b {
+  display: block;
+  font-size: 15px;
+}
+.how li span:not(.hn):not(.hi) {
+  display: block;
+  font-size: 13.5px;
+  color: var(--mute);
+  line-height: 1.35;
+}
+
+/* one-tap Paste inside the link box */
+.field {
+  padding-right: 5px;
+}
+.pbtn {
+  min-height: 38px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+  font-size: 13.5px;
+  flex: none;
+}
+.pbtn .ic {
+  width: 15px;
+  height: 15px;
+}
+
+/* folded parts: tap the row to open */
+.fold {
+  padding: 0;
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 56px;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary b {
+  display: block;
+  font-size: 16px;
+}
+.fold summary .small {
+  display: block;
+}
+.fold summary .chev {
+  margin-left: auto;
+  transition: transform 0.2s;
+  color: var(--mute);
+}
+.fold[open] summary .chev {
+  transform: rotate(90deg);
+}
+.fold > :not(summary) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+.fold > :last-child {
+  margin-bottom: 14px;
+}
+.fold > p.small {
+  margin-top: 0;
+}
+
+/* computer screens: wider page, tabs at the top, two columns */
+@media (min-width: 900px) {
+  .app {
+    max-width: 1100px;
+    padding: 0 32px 48px;
+  }
+  .app .top {
+    margin: 0 0 18px;
+    padding: 14px 0;
+  }
+  /* logo left, the 5 tabs in the middle, language right, with room between them */
+  .app .hd {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+  }
+  .app .hd #lang {
+    justify-self: end;
+  }
+  nav.tabs {
+    position: static;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 4px;
+    gap: 2px;
+    box-shadow: 0 4px 18px -10px #0003;
+  }
+  nav.tabs a {
+    flex-direction: row;
+    max-width: none;
+    min-height: 40px;
+    flex: none;
+    gap: 6px;
+    padding: 4px 14px 4px 4px;
+    font-size: 14px;
+    border-radius: 99px;
+  }
+  nav.tabs a .ic {
+    width: 40px;
+    height: 28px;
+    padding: 5px 11px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .colR > .sh:first-child {
+    margin-top: 4px;
+  }
+  .hero {
+    padding: 28px;
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+  .hero h1 {
+    font-size: 38px;
+    line-height: 42px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .hart {
+    width: 150px;
+    height: 150px;
+  }
+  .how ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .how li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .how li .hi {
+    display: none;
+  }
+  #v-est,
+  #v-track,
+  #v-acc {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  #v-track,
+  #v-acc {
+    max-width: 680px;
+  }
+  #f {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    column-gap: 28px;
+    align-items: start;
+  }
+  #f > .fL,
+  #f > .fL2 {
+    grid-column: 1;
+  }
+  #f > .fL2 {
+    grid-row: 2;
+  }
+  #f > .fR {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 96px;
+  }
+  #f > .fR .navy {
+    margin-top: 0;
+  }
+  .obar {
+    position: static;
+    box-shadow: none;
+  }
+  .obt {
+    display: none;
+  }
+  .sbar {
+    bottom: 24px;
+  }
+  .totop {
+    right: 24px;
+  }
+  .totop,
+  body:has(#sbar:not(.hide)) .totop {
+    bottom: 24px;
+  }
+  .app footer {
+    padding-bottom: 8px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  nav.tabs a {
+    padding: 4px 14px;
+  }
+  nav.tabs a .ic {
+    display: none;
+  }
+  nav.tabs a[aria-current="page"] {
+    background: var(--acc);
+    color: var(--onacc);
+  }
+}
+/* on a phone the estimate columns are just one list, so the order bar stays stuck to the bottom */
+@media (max-width: 899px) {
+  #f > .fL,
+  #f > .fR,
+  #f > .fL2 {
+    display: contents;
+  }
+}

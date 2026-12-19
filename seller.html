@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seller Centre · WIZ Market</title>
+<meta name="description" content="Open your shop on WIZ Market and sell to buyers in Ethiopia. Apply, we check your shop, then add your items.">
+<meta name="theme-color" content="#f7f7f2">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <a class="logo" href="./#shop"><span class="lsq"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span>WIZ <b>Seller Centre</b></span></a>
+  <div id="lang" class="seg" role="group" aria-label="Language"><button type="button" data-l="am" aria-pressed="false">አማርኛ</button><button type="button" data-l="en" aria-pressed="true">English</button></div>
+</header>
+<!-- Who this page is for, in one line (seller.js fills it in English or Amharic) -->
+<p class="small sc-role" id="role"></p>
+<!-- seller.js draws everything inside #sc: sign in, the application, then the shop and its items. -->
+<main id="sc"><p class="small">Loading…</p></main>
+<p class="small sc-foot"><a href="./#shop" id="toshop">Back to the shop</a> · <a href="terms.html" id="toterms">Terms and privacy</a></p>
+</div>
+<script type="module" src="/src/seller/main.js"></script>
+</body>
+</html>

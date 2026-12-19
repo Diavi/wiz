@@ -1,0 +1,914 @@
+/* For me / Wholesale, items in the bag, the colour and size sheet, store pages and the product page. */
+
+/* For me / Wholesale: a light two-part switch (the same look as the language switch) */
+.mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  margin: 0 0 12px;
+  background: var(--chip);
+  border-radius: 16px;
+}
+.mode button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  text-align: center;
+  min-height: 48px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--mute);
+}
+.mode button b {
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+.mode button span {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--mute);
+}
+.mode button[aria-pressed="true"] {
+  background: var(--pan);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0002;
+}
+.note#wsnote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+}
+.note#wsnote.hide {
+  display: none;
+}
+.srch {
+  background: var(--pan);
+}
+.srch input {
+  border: 0;
+  background: transparent;
+  padding: 12px 0;
+  min-height: 46px;
+  font-size: 16px;
+  width: 100%;
+}
+.srch input:focus-visible {
+  outline: 0;
+}
+.lcard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 4px 0 14px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.lcard b {
+  display: block;
+  font-size: 15px;
+}
+.lcard .small {
+  display: block;
+}
+.lcard > .ic:last-child {
+  margin-left: auto;
+  color: var(--mute);
+  flex: none;
+}
+.app .pc .pws {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acc2);
+}
+.app .pc.ws .pp {
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.app .pc button.ok {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.app .pc button.ghost {
+  border-style: solid;
+  margin-bottom: 0;
+}
+#v-link > .sub {
+  margin-top: -4px;
+}
+.witem {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+  margin: 0 0 8px;
+}
+.witem img,
+.wph {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--soft);
+}
+.wph {
+  display: grid;
+  place-items: center;
+  color: var(--acc2);
+}
+.wbody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wbody > b {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.wbody .wl {
+  overflow-wrap: anywhere;
+}
+.wrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+.wrow .step {
+  flex: 1;
+  max-width: 170px;
+}
+.wrow .step button {
+  min-height: 40px;
+}
+.wrow > button.ghost {
+  width: auto;
+  margin: 0;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-style: solid;
+  font-size: 13px;
+}
+#wpick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 14px;
+  border-style: dashed;
+  background: transparent;
+}
+#wf > label {
+  margin-top: 4px;
+}
+#wf textarea#wnote {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .mode {
+    max-width: 520px;
+  }
+  .app #v-shop .cgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #v-bulk {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}
+
+/* Shop items in the bag: photo, name, colour and size, price, quantity */
+.citem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.citem img {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.citem .cb {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.citem .cb b {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.citem .co {
+  font-size: 13px;
+  color: var(--acc2);
+  font-weight: 700;
+}
+.citem .cp {
+  font-size: 14px;
+  font-weight: 800;
+}
+.citem .cp small {
+  font-weight: 600;
+  color: var(--mute);
+}
+.citem .wrow {
+  margin-top: 6px;
+}
+#more {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Colour and size sheet: slides up from the bottom on phones, a centred box on computers */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 14, 25, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.shade.hide {
+  display: none;
+}
+body.noscroll {
+  overflow: hidden;
+}
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--pan);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pkh {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pkh img {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.pkt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.pkt b {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.pkt .pp {
+  font-size: 18px;
+  font-weight: 800;
+}
+.pkh .x {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0;
+  border-radius: 12px;
+}
+.pkg {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.pkg legend {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.pkg legend b {
+  color: var(--acc2);
+}
+.pko {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pko button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--bg);
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.15;
+}
+.pko button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--pan);
+  border-color: var(--ink);
+}
+.pko button[disabled] {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.pko button small {
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pkq {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pkq label {
+  margin: 0;
+  font-weight: 700;
+}
+.pkq .step {
+  width: 150px;
+}
+#pkgo {
+  width: 100%;
+}
+#pkgo[aria-disabled="true"] {
+  opacity: 0.6;
+}
+@media (min-width: 900px) {
+  .shade {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 22px;
+  }
+}
+
+/* "Original" badge on items from a brand's own official store (Dec 17) */
+.pbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 99px;
+  background: var(--acc);
+  color: var(--onacc);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pbadge .ic {
+  width: 13px;
+  height: 13px;
+}
+.pkb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--acc2);
+  font-weight: 600;
+  margin: 2px 0;
+}
+.pkb.hide {
+  display: none;
+}
+
+/* Store pages: one per brand's official store, run by WIZ (Dec 17) */
+.app .chips a.btn {
+  flex: none;
+  min-height: 44px;
+  border-radius: 99px;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sthead {
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 0 0 12px;
+}
+.sthead .sth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sthead h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.sthead p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+.sthead p.small {
+  font-size: 13px;
+}
+.app a.pof {
+  text-decoration: none;
+}
+.app a.pof:hover,
+.app a.pof:focus-visible {
+  text-decoration: underline;
+}
+
+/* Reviews of single products from WIZ buyers (Dec 17) */
+.app .pwz {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--acc2);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  justify-content: flex-start;
+}
+.app .pwz .ic {
+  width: 14px;
+  height: 14px;
+  color: #e0a100;
+}
+.app .pwz:hover,
+.app .pwz:focus-visible {
+  text-decoration: underline;
+}
+.tpr {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.tpr-h {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.tpr-h img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex: none;
+}
+.tpr textarea {
+  width: 100%;
+  margin: 6px 0;
+}
+
+/* The product page (#item/12), Dec 17 */
+.app .pc a.pn {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+.app .pc a.pn:hover,
+.app .pc a.pn:focus-visible {
+  text-decoration: underline;
+}
+.app a.pwz {
+  text-decoration: none;
+}
+.itg {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 820px) {
+  .itg {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+}
+.itim {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--soft);
+}
+.itim img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.itim .pbadge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+}
+.itb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.itn {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 0;
+}
+.itp .pp {
+  font-size: 24px;
+  font-weight: 800;
+  display: block;
+}
+.itp .pad,
+.itp .pws {
+  display: block;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.itb .go {
+  margin: 10px 0 4px;
+  width: 100%;
+  min-height: 50px;
+}
+/* the buy bar on the item page: fixed above the tabs on phones, part of the page on computers */
+.itbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  width: min(100% - 24px, 496px);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px -12px #0005;
+}
+.itbar .itbp {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.itbar .itbp b {
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.itbar .itbp span {
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.itbar .go {
+  flex: 1;
+  margin: 0;
+  min-height: 48px;
+  justify-content: center;
+}
+/* the round bag button beside "Add to bag": shows once the bag has something, with the number of pieces */
+.itbag {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: inherit;
+}
+.itbag .ic {
+  width: 22px;
+  height: 22px;
+}
+.itbag i {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--acc);
+  color: var(--onacc);
+  font:
+    700 11.5px/20px Inter,
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  text-align: center;
+}
+.itbag.hide {
+  display: none;
+}
+#v-item {
+  padding-bottom: 150px;
+}
+@media (min-width: 900px) {
+  .itbar {
+    position: static;
+    transform: none;
+    width: auto;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    margin: 8px 0 4px;
+  }
+  #v-item {
+    padding-bottom: 0;
+  }
+}
+.itst {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.itsn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.itst .small {
+  margin: 0;
+}
+.itst .btn {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+.itrv,
+.itmore {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.itrv h2,
+.itmore h2 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.itrv h2 small {
+  font-weight: 600;
+  color: var(--mute);
+  font-size: 14px;
+}
+.itrv h2 + div + h2 {
+  margin-top: 20px;
+}
+.itrv .rv {
+  margin: 0 0 10px;
+}
+.app .rrow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+}
+
+/* The store profile (#store/nike), Dec 17 */
+#v-shop.instore .hero,
+#v-shop.instore .lcard,
+#v-shop.instore #bag,
+#v-shop.instore #proof,
+#v-shop.instore #revs,
+#v-shop.instore #mine {
+  display: none;
+}
+#products.instab {
+  display: none;
+}
+.sthead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sthead .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+  text-decoration: none;
+  align-self: flex-start;
+  min-height: 36px;
+}
+.sth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sav {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+}
+.sav.wiz {
+  background: #d9f759;
+  color: #171f34;
+}
+.sth.sm .sav {
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
+}
+.stn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.stn h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.sth.sm .stn h2 {
+  font-size: 16px;
+}
+.stat {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.stat div {
+  padding: 8px 6px;
+  text-align: center;
+}
+.stat div + div {
+  border-left: 1px solid var(--line);
+}
+.stat dt {
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.25;
+}
+.stat dd {
+  margin: 2px 0 0;
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.stat dd .ic {
+  width: 14px;
+  height: 14px;
+  color: #e0a100;
+}
+.stat dd small {
+  font-weight: 600;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.stabout {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.sttabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.sttabs button {
+  flex: 1;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  min-height: 46px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.sttabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--acc2);
+}
+.strv {
+  margin: 12px 0;
+}
+.strv .rv {
+  margin: 0 0 12px;
+  flex: none;
+}
+.srvp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.srvp img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+a.itst {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+a.itst .btn {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.sthead .back {
+  width: auto;
+  height: auto;
+  padding: 6px 12px 6px 8px;
+}
+.itb .pck {
+  font-size: 13px;
+  color: var(--mute);
+}
+/* "Arrives in about N days": the seller's own delivery time, on the card, the item page and the size picker */
+.pdy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pdy .ic {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.itb .pdy,
+#pkd .pdy {
+  font-size: 13.5px;
+  color: var(--mute);
+  font-weight: 500;
+}
+.itb .prs,
+.itb .pph {
+  font-size: 14px;
+}

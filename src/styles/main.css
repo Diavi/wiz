@@ -1,0 +1,23 @@
+/* WIZ Market styles. Design from Dav's Figma: light page, navy cards, lime buttons, Inter font.
+   Every page loads this file. The parts load in this order, and the order matters:
+   when two rules set the same thing, the later file wins. */
+@import "./base.css";
+@import "./shop.css";
+@import "./catalog.css";
+@import "./store.css";
+@import "./account.css";
+@import "./seller.css";
+@import "./messages.css";
+
+/* The shop's items didn't load (weak connection): a short message and a Try again button. */
+.loadfail {
+  text-align: center;
+  padding: 24px 16px;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: var(--pan);
+}
+.loadfail p {
+  margin: 0 0 12px;
+}

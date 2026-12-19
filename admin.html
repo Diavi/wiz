@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Desk · WIZ staff</title>
+<meta name="claude:search" content="The private desk for the WIZ Market shop owner. After signing in, the owner sees every order by step, confirms the final birr price and payment, moves each order through five tracking steps, adds photos from the phone, copies an update message for the buyer, and sets prices, bigger-order discounts, the next shipment date, payment details, partner shops in Addis, markets and shops.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f7f2">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles/main.css">
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ord{margin-top:14px}
+.ord summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.ord summary::-webkit-details-marker{display:none}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;margin:14px 0;font-size:15px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ph figure{margin:0;position:relative}.ph img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}
+.ph button{position:absolute;top:2px;right:2px;min-height:28px;padding:2px 8px;font-size:12px}
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line)}
+.pill.s4{background:var(--ok);color:#fff}.pill.ws{background:var(--navy,#171f34);color:#fff;font-size:11px;vertical-align:middle}.pill.s0{background:var(--acc);color:var(--onacc)}
+.mk{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prow img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:var(--line)}
+.prow.off{opacity:.55}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;min-height:44px}.chk input{width:22px;min-height:22px}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="index.html">WIZ <b>Order Desk</b></a>
+  <nav><a href="#orders">Orders</a><a href="#items">Products</a><a href="#reviews">Reviews</a><a href="#sellers">Sellers</a><a href="#settings">Prices and markets</a><a href="index.html">Shop</a><button type="button" id="out" class="hide" style="min-height:40px;padding:6px 12px">Sign out</button></nav>
+</div></header>
+
+<section class="band" id="login" style="border:0"><div class="w" style="max-width:440px">
+  <h2>Order Desk sign in</h2>
+  <p class="small">For WIZ staff only: approve shops and items, confirm payments, and run orders. Buyers shop on the <a href="index.html">WIZ shop</a>, and sellers use the <a href="seller.html">Seller Centre</a>.</p>
+  <form class="panel" id="lf">
+    <div class="full"><label for="em">Email</label><input id="em" type="email" autocomplete="username"></div>
+    <div class="full"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+    <div class="acts"><button class="p" type="submit">Sign in</button><span class="err" id="lerr"></span></div>
+  </form>
+</div></section>
+
+<section class="band hide" id="nostaff" style="border:0"><div class="w" style="max-width:440px">
+  <h2>This account is not staff</h2>
+  <p class="small">You are signed in, but this account is not on the WIZ staff list, so the Order Desk stays closed. Buyer and seller accounts can't open it. Sellers manage their items and orders in the <a href="seller.html">Seller Centre</a>.</p>
+  <div class="acts"><button type="button" id="out2">Sign out</button><a class="btn" href="index.html">Go to the shop</a></div>
+</div></section>
+
+<main id="app" class="hide">
+<section class="band" id="orders" style="border:0;padding-top:28px"><div class="w">
+  <h2 id="headline">Orders</h2>
+  <div class="row" style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px"><input id="q" placeholder="Search code, name or phone" aria-label="Search orders"><button type="button" id="reload">Refresh</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</div></section>
+
+<section class="band" id="items"><div class="w" style="max-width:900px">
+  <h2 id="pdhead">Products</h2>
+  <p class="small">These are the items buyers see in the shop. Hidden items stay here but don't show in the shop. Changes show in the shop the next time a buyer opens it.</p>
+  <div class="row" style="grid-template-columns:minmax(0,1fr) auto;margin-top:12px"><input id="pq" placeholder="Search name, brand or seller" aria-label="Search products"><button type="button" class="p" id="padd">Add product</button></div>
+  <form class="panel hide" id="pf" style="margin-top:12px" novalidate>
+    <h3 id="pfh" style="margin-top:0">Add product</h3>
+    <div class="row">
+      <div><label for="p_en">Name in English</label><input id="p_en" maxlength="120" required></div>
+      <div><label for="p_am">Name in Amharic</label><input id="p_am" maxlength="120"></div>
+    </div>
+    <div class="row">
+      <div><label for="p_birr">Price in birr (what buyers pay)</label><input id="p_birr" type="number" inputmode="numeric" step="1" min="1" max="10000000" required></div>
+      <div><label for="p_days">Days to reach the buyer</label><input id="p_days" type="number" inputmode="numeric" step="1" min="1" max="60" required><span class="small">Count from the day they pay. Items from Thailand take longer.</span></div>
+      <div><label for="p_cat">Category</label><select id="p_cat"><option value="dress">Dresses</option><option value="set">Sets</option><option value="sleep">Sleepwear</option><option value="beauty">Beauty</option><option value="bag">Bags</option><option value="shoes">Shoes</option><option value="sport">Sport</option><option value="other">Other</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="p_shop">Shopping app</label><input id="p_shop" value="Shopee" maxlength="40"></div>
+      <div><label for="p_store">Seller's shop name</label><input id="p_store" maxlength="80"></div>
+      <div><label for="p_seller">Store on WIZ</label><select id="p_seller"></select><span class="small">An official store's items get the green Original badge.</span></div>
+    </div>
+    <div class="full hide" id="p_newst"><label for="p_brand">Brand name for the new store</label><input id="p_brand" maxlength="40" placeholder="e.g. Nike"><span class="small">Only for the brand's own official store on the shopping app. WIZ runs this store; the page says WIZ picks the items.</span></div>
+    <div class="full"><label for="p_link">Link to the item on the shopping app</label><input id="p_link" type="url" inputmode="url" placeholder="https://shopee.co.th/product/..."></div>
+    <div class="row">
+      <div><label for="p_rating">Stars</label><input id="p_rating" type="number" step="0.1" min="0" max="5" inputmode="decimal"></div>
+      <div><label for="p_reviews">Number of ratings</label><input id="p_reviews" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="p_sold">Number sold (if shown)</label><input id="p_sold" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="p_addis">Same item in Addis shops (birr)</label><input id="p_addis" type="number" min="0" inputmode="numeric"></div>
+    </div>
+    <div class="full"><label for="p_colors">Colours, separated by commas</label><input id="p_colors" placeholder="Black, White"></div>
+    <div class="full"><label for="p_sizes">Sizes, separated by commas</label><input id="p_sizes" placeholder="S, M, L, XL"></div>
+    <div class="full"><label for="p_soldout">Sizes the shop has run out of, separated by commas</label><input id="p_soldout" placeholder="XL"></div>
+    <div class="row">
+      <div><label for="p_price">Shop price in Thailand (THB, only for your notes)</label><input id="p_price" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="p_checked">Checked on the app on</label><input id="p_checked" type="date"></div>
+      <div><label for="p_sort">Place in the list (smaller shows first)</label><input id="p_sort" type="number" inputmode="numeric"></div>
+    </div>
+    <label class="chk"><input id="p_photos" type="checkbox"> Buyers posted photos in the reviews</label>
+    <label class="chk"><input id="p_active" type="checkbox" checked> Show in the shop</label>
+    <div class="full"><label>Photo</label>
+      <div class="acts"><img id="p_imgprev" class="hide" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:10px">
+      <label class="btn" style="margin:0">Upload photo<input type="file" id="p_img" accept="image/*" class="hide"></label><span class="small" id="p_imgok"></span></div>
+      <span class="small">A clear, square picture of the item itself works best.</span></div>
+    <div class="acts" style="margin-top:14px"><button class="p" type="submit" id="psave">Save product</button><button type="button" id="pcancel">Cancel</button><span class="err" id="perr"></span></div>
+  </form>
+  <div id="plist"></div>
+</div></section>
+
+<section class="band" id="reviews"><div class="w" style="max-width:900px">
+  <h2 id="rvhead">Reviews</h2>
+  <p class="small">Buyers can review an order once it is at Ready. A review shows on the shop only after you approve it. Approve honest reviews, good or bad. Delete only spam or rude ones.</p>
+  <h3>Order reviews</h3>
+  <div id="rvlist"></div>
+  <h3 style="margin-top:22px">Item reviews</h3>
+  <p class="small">A buyer rates each item after it arrives. Approved ones show on that item in the shop, as "WIZ buyer reviews".</p>
+  <div id="prvlist"></div>
+</div></section>
+
+<section class="band" id="sellers"><div class="w" style="max-width:900px">
+  <h2 id="slhead">Sellers</h2>
+  <p class="small">People who applied on the seller page (seller.html). A seller's shop and items show to buyers only after you approve them here. Look at the photo of the shop or trade licence, and message the seller on Telegram if anything is unclear.</p>
+  <div id="sllist"></div>
+  <h3 style="margin-top:22px" id="sihead">Items from sellers</h3>
+  <p class="small">New and changed items from sellers wait here. Check the photo, the name and that the price looks real. If you turn one down, write why: the seller sees your note.</p>
+  <div id="silist"></div>
+</div></section>
+
+<section class="band" id="settings"><div class="w" style="max-width:900px">
+  <h2>Prices and markets</h2>
+  <p class="lead">Price = shop price × rate + service + delivery + size fee, rounded up to the next 50 birr.</p>
+  <form class="panel" id="sf" style="margin-top:16px">
+    <div class="row">
+      <div><label for="s_service">WIZ service (birr)</label><input id="s_service" type="number" inputmode="numeric"></div>
+      <div><label for="s_fee_s">Light item fee</label><input id="s_fee_s" type="number" inputmode="numeric"></div>
+      <div><label for="s_fee_m">Medium item fee</label><input id="s_fee_m" type="number" inputmode="numeric"></div>
+      <div><label for="s_fee_l">Heavy item fee</label><input id="s_fee_l" type="number" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label for="s_bulk">Bigger order discounts</label><input id="s_bulk" placeholder="3:5, 6:8"><span class="small">items:percent, e.g. 3:5 means 3+ items get 5% off. Empty for none.</span></div>
+      <div><label for="s_wholesale_min">Invite shops to ask for wholesale from (items)</label><input id="s_wholesale_min" type="number" inputmode="numeric"><span class="small">0 to hide</span></div>
+    </div>
+    <div class="row">
+      <div><label for="s_bag_close">Next shipment: orders close on</label><input id="s_bag_close" type="date"></div>
+      <div><label for="s_bag_note">Note under the shipment date</label><input id="s_bag_note" placeholder="e.g. Arrives in Addis around the 20th"></div>
+    </div>
+    <div class="full"><label for="s_pay_info">How buyers pay (shown after they order and when they track an unpaid order)</label><textarea id="s_pay_info" rows="3" placeholder="e.g. Bank name, account name and number, or telebirr number"></textarea></div>
+    <div class="full"><label>Payment QR code (optional, shown with the details above)</label>
+      <div class="acts"><img id="qrprev" class="hide" alt="Payment QR" style="width:140px;height:140px;object-fit:contain;background:#fff;border-radius:8px">
+      <label class="btn" style="margin:0">Upload QR picture<input type="file" id="s_qr" accept="image/png,image/jpeg,image/webp" class="hide"></label>
+      <button type="button" id="qrdel" class="hide">Remove QR</button><span class="small" id="qrok"></span></div>
+      <span class="small">Save prices and markets after uploading, so the shop shows it.</span></div>
+    <div class="full"><label for="s_partners">Partner shops in Addis, one per line: name | area | what they do</label><textarea id="s_partners" rows="3" placeholder="Selam Boutique | Bole, near Edna Mall | Pay and pick up"></textarea><span class="small">The section stays hidden on the shop until you add one.</span></div>
+    <div id="mks"></div>
+    <div class="acts" style="margin-top:14px"><button class="p" type="submit">Save prices and markets</button><span class="small" id="sok"></span></div>
+  </form>
+</div></section>
+</main>
+
+<script type="module" src="/src/desk/main.js"></script>
+</body>
+</html>
