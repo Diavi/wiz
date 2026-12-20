@@ -8,7 +8,7 @@
 - [ ] Old `wiz` folder removed from the portfolio repository (Diavi.github.io).
 
 ## Database
-- [ ] `20261219160000_lock_internal_functions.sql` applied, and the Supabase security advisor rechecked.
+- [x] `20261220033652_lock_internal_functions.sql` applied (Dec 20), and the Supabase security advisor rechecked.
 - [ ] Supabase > Authentication > Policies (Password): minimum length 8, and require letters and digits.
       (Leaked-password protection needs Supabase's paid Pro plan.)
 - [ ] Use a strong password for every staff account.
