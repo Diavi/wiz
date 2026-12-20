@@ -78,3 +78,8 @@ That way the folder always shows exactly how the database was built, and it can 
 ## Launch checklist
 
 See [docs/launch-checklist.md](docs/launch-checklist.md).
+
+## Licence
+
+Copyright (c) 2026 WIZ Market. All rights reserved. The code is public only so GitHub can host the site;
+it may not be copied or reused without permission. See [LICENSE](LICENSE).
