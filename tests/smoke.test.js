@@ -75,3 +75,24 @@ test("desk: asks to sign in, and opens for staff", async () => {
   });
   assert.ok(!staff.document.querySelector("#app").classList.contains("hide"));
 });
+
+test("shop: Place order is off while the bag is empty", async () => {
+  const w = await shop({hash: "#estimate"});
+  const d = w.document;
+  assert.equal(d.querySelector("#send").disabled, true);
+  w.location.hash = "#shop";
+  await settle(w);
+  [...d.querySelectorAll("#cgrid article.pc")]
+    .find(a => a.textContent.includes("Srichand"))
+    .querySelector("button.pqa")
+    .click();
+  await settle(w);
+  assert.equal(d.querySelector("#send").disabled, false);
+});
+
+test("shop: an item's page explains price, delivery and returns, and whose rating it shows", async () => {
+  const w = await shop({hash: "#item/1"});
+  const box = w.document.querySelector("#itbox");
+  assert.match(box.querySelector(".itinfo").textContent, /Price:.*Delivery:.*customs.*Returns:/s);
+  assert.match(box.textContent, /Shopee rating/);
+});

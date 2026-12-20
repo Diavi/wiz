@@ -3,6 +3,7 @@ import {api} from "../api/index.js";
 import {$} from "../lib/dom.js";
 import {BACK, L, errText, list} from "./ui.js";
 import {draw} from "./views.js";
+import "../lib/dev-warning.js";
 
 // SELLER CENTRE (seller.html). Someone who wants to sell on WIZ:
 //   1. signs in or creates an account (the same kind of account buyers use),

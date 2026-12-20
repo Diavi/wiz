@@ -1,24 +1,29 @@
 # Launch checklist
 
+Where things stand on 20 Dec 2026. [x] is done, [ ] is still to do.
+
 ## Code and hosting
-- [ ] Repository `wiz` created on GitHub, and the Claude GitHub App given access to it.
-- [ ] Settings > Pages > Source: **GitHub Actions**.
-- [ ] First deploy finished (Actions tab shows a green tick) and https://diavi.github.io/wiz/ shows the new version.
-- [ ] Shop, Track, Account, Seller Centre and desk checked on a phone.
+- [x] Repository `Diavi/wiz` created, code uploaded, automatic checks pass on every change.
+- [x] All-rights-reserved licence added.
+- [ ] Review finished (Dav, with a second AI).
+- [ ] Repository made public (Settings > General > Change visibility).
+- [ ] Settings > Pages > Source: **GitHub Actions**. This is the step that puts the new version live.
+- [ ] https://diavi.github.io/wiz/ checked: it shows the new version, on a phone too.
 - [ ] Old `wiz` folder removed from the portfolio repository (Diavi.github.io).
 
-## Database
-- [x] `20261220033652_lock_internal_functions.sql` applied (Dec 20), and the Supabase security advisor rechecked.
-- [ ] Supabase > Authentication > Policies (Password): minimum length 8, and require letters and digits.
-      (Leaked-password protection needs Supabase's paid Pro plan.)
-- [ ] Use a strong password for every staff account.
+## Database and security
+- [x] All database changes saved in `supabase/migrations/` and checked against the live database.
+- [x] Internal helpers locked (`20261220033652_lock_internal_functions.sql`, applied 20 Dec).
+- [x] Access check passed (see [security.md](security.md)).
+- [ ] Supabase > Authentication > Policies: minimum password length 8, letters and digits required.
+- [ ] A test database for trying changes (see [test-database.md](test-database.md)).
 
 ## Running the shop
 - [ ] Desk > Prices and markets: how buyers pay (and the QR picture), and the next shipment date.
 - [ ] `src/config.js`: DELIVERY_DAYS matches how long shipping really takes.
-- [ ] One real small order placed end to end: order, price, payment, every step with a photo, a review.
+- [ ] Pilot test: one real order, two phones, an Amharic reader (see [pilot-test.md](pilot-test.md)).
 - [ ] A few prices checked against Addis shops.
-- [ ] An Amharic speaker has read every screen.
+- [ ] Decide: does the item price include delivery inside Addis, or is there a delivery fee? Then say so in the shop.
 
 ## Later
 - [ ] Own email sender (needs a domain), then turn "Confirm email" back on in Supabase.

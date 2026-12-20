@@ -6,6 +6,7 @@ import {loadProducts} from "./products.js";
 import {loadReviews} from "./reviews.js";
 import {loadSellers} from "./sellers.js";
 import {loadSettings} from "./settings.js";
+import "../lib/dev-warning.js";
 
 async function start() {
   const u = await api.account().catch(() => null);

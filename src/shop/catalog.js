@@ -131,7 +131,7 @@ function renderCat() {
       const rate = wizLine(p)
         ? `<span class="pwz"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>${esc(wizLine(p))}</span>`
         : +p.rating || cnt(p)
-          ? `<span class="prs">${esc(p.shop || "")} ${+p.rating ? `<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>${esc((+p.rating).toFixed(1))}` : ""}${+p.rating && cnt(p) ? " · " : ""}${esc(cnt(p))}</span>`
+          ? `<span class="prs">${esc(t("rateOn")(p.shop || "Shopee"))} ${+p.rating ? `<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>${esc((+p.rating).toFixed(1))}` : ""}${+p.rating && cnt(p) ? " · " : ""}${esc(cnt(p))}</span>`
           : "";
       const seller =
         p.storeKind === "official" && p.brand ? t("brandOff")(p.brand) : p.storeName || p.seller || p.shop || "";

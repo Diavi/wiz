@@ -3,7 +3,9 @@
 Shop the world, pay in birr. WIZ Market is an online marketplace for Ethiopia: buyers order from sellers in
 Ethiopia and from shops abroad, pay in birr, and track every order with photos.
 
-Live: https://diavi.github.io/wiz/ · Seller Centre: `/seller.html` · Staff desk: `/admin.html`
+**Status (20 Dec 2026): not live yet.** The site buyers see today at https://diavi.github.io/wiz/ is the older
+version in the portfolio repository. This repository goes live when it is made public and GitHub Pages is switched on
+(see the launch checklist). Pages: the shop `/`, the Seller Centre `/seller.html`, the staff desk `/admin.html`.
 
 ## How it is built
 
@@ -30,8 +32,9 @@ src/
   styles/         the CSS, one file per area; main.css loads them in order
 supabase/
   migrations/     every database change, in date order
+  tests/          access_check.sql: checks who can see and change what (changes nothing)
 tests/            checks that run in a pretend browser with a pretend database
-docs/             the launch checklist and how-tos
+docs/             launch checklist, pilot test, test database and security notes
 ```
 
 Each page's code starts at `src/<page>/main.js`. Each part of a page keeps what it remembers in that page's
@@ -46,7 +49,8 @@ npm install        # once: downloads the tools listed in package.json
 npm run dev        # opens the site at http://localhost:5173/wiz/ and reloads it when you save a file
 ```
 
-The local site uses the real database, so orders you place there are real orders. Delete test orders on the desk.
+Until a test database is set up, the local site uses the **live** database and shows a red bar on every page:
+orders you place there are real. See [docs/test-database.md](docs/test-database.md) to set up a test database.
 
 ## Before you put a change live
 

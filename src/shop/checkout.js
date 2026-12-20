@@ -38,6 +38,7 @@ $("#f").addEventListener("submit", async e => {
   const b = $("#send"),
     bt = b.querySelector("span");
   b.disabled = true;
+  b.dataset.busy = "1"; // while sending, the bag total doesn't switch the button back on
   bt.textContent = t("sending");
   try {
     const o = {
@@ -75,7 +76,8 @@ $("#f").addEventListener("submit", async e => {
     $("#ferr").textContent = orderErr(err);
     console.error(err);
   }
-  b.disabled = false;
+  delete b.dataset.busy;
+  b.disabled = !state.bag.length;
   bt.textContent = t("send");
 });
 // When the shop turns an order down (an item was taken off, a size sold out), say why instead of "please try again".

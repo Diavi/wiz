@@ -21,3 +21,39 @@
 .loadfail p {
   margin: 0 0 12px;
 }
+
+/* A product photo that fails to load shows the WIZ mark on a plain square, not a broken-image icon. */
+img.noimg {
+  object-fit: contain !important;
+  padding: 25%;
+  background: var(--soft) !important;
+}
+
+/* Price, delivery and returns: three short lines at checkout and on each item's page. */
+.infol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.note.infol {
+  display: grid;
+}
+.itinfo {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--pan);
+}
+.itinfo h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.itinfo a {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+}

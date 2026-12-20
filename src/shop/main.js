@@ -12,6 +12,7 @@ import {renderMine, showTrack} from "./track.js";
 // These two only set things up when the page opens (the phone-app card, and the top bar while scrolling).
 import "./install.js";
 import "./layout.js";
+import "../lib/dev-warning.js";
 
 function applyLang() {
   document.documentElement.lang = state.lang === "am" ? "am" : "en";
@@ -85,3 +86,17 @@ $("#lang").addEventListener("click", e => {
   loadRatings();
   startAcc();
 })();
+
+// A product photo that fails to load (the shop removed it, or a weak connection) gets a plain WIZ square instead.
+document.addEventListener(
+  "error",
+  e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.failed || !img.closest(".pim, .itim, .citem, .pk, .itmore"))
+      return;
+    img.dataset.failed = "1"; // only once, so a missing icon can't start a loop
+    img.classList.add("noimg");
+    img.src = "icon.svg";
+  },
+  true
+);

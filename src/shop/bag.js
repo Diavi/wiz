@@ -60,6 +60,9 @@ function calc() {
   const r = bagSum();
   $("#tot").textContent = fmt(r.total);
   $("#obTot").textContent = fmt(r.total);
+  // Nothing to order while the bag is empty, so the Place order button is switched off until an item is added.
+  const send = $("#send");
+  if (send && !send.dataset.busy) send.disabled = !state.bag.length;
   renderBar(r);
   return r;
 }

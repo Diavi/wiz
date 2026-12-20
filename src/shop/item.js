@@ -17,6 +17,14 @@ let itemRv = [],
   itemRvFor = null;
 const findItem = id => prods().find(p => String(p.id) === String(id));
 // How long the item takes to reach the buyer, as its seller set it. Items without a number show nothing.
+// Price, delivery and returns, in three short lines (the full rules are on the terms page).
+function infoBox(p) {
+  const deliv = t("infoDeliv") + (abroad(p.market) ? " " + t("infoDelivAbroad") : "");
+  const line = (h, x) => `<li><b>${esc(t(h))}</b> ${esc(x)}</li>`;
+  return `<section class="itinfo"><h2>${esc(t("infoT"))}</h2><ul class="infol">
+    ${line("infoPriceH", t("infoPrice"))}${line("infoDelivH", deliv)}${line("infoRetH", t("infoRet"))}
+  </ul><a href="terms.html">${esc(t("infoTerms"))}</a></section>`;
+}
 function dayLine(p) {
   return +p.days > 0
     ? `<span class="pdy"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>${esc(t("arrive")(+p.days) + fromTxt(p, state.lang === "am" ? "፣ " : ", "))}</span>`
@@ -62,7 +70,7 @@ function renderItem() {
       <div class="itp">${price}</div>
       ${dayLine(p)}
       ${r && +r.n ? `<a class="pwz" href="#rv"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>${esc(wizLine(p))}</a>` : ""}
-      ${shopLine ? `<span class="prs">${esc(p.shop || "")} ${shopLine}</span>` : ""}
+      ${shopLine ? `<span class="prs">${esc(t("rateOn")(p.shop || "Shopee"))} ${shopLine}</span>` : ""}
       ${p.photos ? `<span class="pph"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>${esc(t("catPhotos"))}</span>` : ""}
       ${seen ? `<span class="pck">${esc(t("catSeen"))} ${esc(seen)}</span>` : ""}
       <!-- the buy bar: on phones it stays at the bottom of the screen while you scroll; on computers it sits here -->
@@ -77,6 +85,7 @@ function renderItem() {
         )}
         <span class="btn">${esc(t("itVisit"))}<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </a>
+      ${infoBox(p)}
     </div>
   </div>
   <section class="itrv" id="rv">
