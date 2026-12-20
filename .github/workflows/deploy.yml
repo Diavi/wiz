@@ -35,6 +35,9 @@ jobs:
 
   deploy:
     needs: build
+    # Free GitHub Pages only publishes public repositories. While the repository is private,
+    # the checks above still run on every change, and nothing is published.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
