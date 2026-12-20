@@ -9,7 +9,7 @@ Where things stand on 20 Dec 2026. [x] is done, [ ] is still to do.
 - [x] Repository made public (Settings > General > Change visibility).
 - [x] Settings > Pages > Source: **GitHub Actions**. This is the step that puts the new version live.
 - [x] https://diavi.github.io/wiz/ checked: it shows the new version, on a phone too.
-- [ ] Old `wiz` folder removed from the portfolio repository (Diavi.github.io).
+- [x] Old `wiz` folder removed from the portfolio repository (Diavi.github.io).
 
 ## Database and security
 - [x] All database changes saved in `supabase/migrations/` and checked against the live database.
