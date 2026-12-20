@@ -5,10 +5,10 @@ Where things stand on 20 Dec 2026. [x] is done, [ ] is still to do.
 ## Code and hosting
 - [x] Repository `Diavi/wiz` created, code uploaded, automatic checks pass on every change.
 - [x] All-rights-reserved licence added.
-- [ ] Review finished (Dav, with a second AI).
-- [ ] Repository made public (Settings > General > Change visibility).
-- [ ] Settings > Pages > Source: **GitHub Actions**. This is the step that puts the new version live.
-- [ ] https://diavi.github.io/wiz/ checked: it shows the new version, on a phone too.
+- [x] Review finished (Dav, with a second AI).
+- [x] Repository made public (Settings > General > Change visibility).
+- [x] Settings > Pages > Source: **GitHub Actions**. This is the step that puts the new version live.
+- [x] https://diavi.github.io/wiz/ checked: it shows the new version, on a phone too.
 - [ ] Old `wiz` folder removed from the portfolio repository (Diavi.github.io).
 
 ## Database and security

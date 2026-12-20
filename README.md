@@ -3,9 +3,9 @@
 Shop the world, pay in birr. WIZ Market is an online marketplace for Ethiopia: buyers order from sellers in
 Ethiopia and from shops abroad, pay in birr, and track every order with photos.
 
-**Status (20 Dec 2026): not live yet.** The site buyers see today at https://diavi.github.io/wiz/ is the older
-version in the portfolio repository. This repository goes live when it is made public and GitHub Pages is switched on
-(see the launch checklist). Pages: the shop `/`, the Seller Centre `/seller.html`, the staff desk `/admin.html`.
+**Status (20 Dec 2026): live** at https://diavi.github.io/wiz/, built and published from this repository.
+Not yet open to buyers: see the launch checklist for what is left. Pages: the shop `/`, the Seller Centre
+`/seller.html`, the staff desk `/admin.html`.
 
 ## How it is built
 
