@@ -41,6 +41,12 @@ is a Supabase stack on your own computer; see `.env.example`.
 
 Each step that changes wiz-test waits for Dav's yes. None of them touches the live database.
 
+**Before every step:** check in Supabase that the project is **wiz-test** (`fjopinlzsdsvwwyapqsk`), not WIZ. The
+files in `supabase/wiz-test/` and `supabase/tests/access_check.sql` also check it themselves, twice: the database
+server's own ID (set by Postgres when the server was made, `7720369675150186069`) and the photo address in
+settings. If either is wrong they stop and change nothing. If Supabase ever moves wiz-test to a new server, that
+ID changes and the files stop: then update it in those files, after checking the project.
+
 1. **Tables and rules:** run every file in `supabase/migrations/`, oldest first, exactly as written. Supabase asks
    for an OK on files that remove old rules (`drop policy`) before adding stricter ones; wiz-test is empty, so
    nothing is lost. (On 20 Dec 2026 the first 11 files went in; the rest are still to run.)
@@ -49,17 +55,21 @@ Each step that changes wiz-test waits for Dav's yes. None of them touches the li
    update public.settings
    set photo_base = 'https://fjopinlzsdsvwwyapqsk.supabase.co/storage/v1/object/public/photos/' where id = 1;
    ```
-3. **Migration list:** run `supabase/wiz-test/fix-history.sql`, so wiz-test's list of applied migrations matches the
-   file names and `supabase db push` knows what's already in. It changes that list only.
+3. **Migration list:** run `supabase/wiz-test/fix-history.sql`. It first checks that each file's work really is in
+   the database, then adds the files to wiz-test's list of applied migrations, so `supabase db push` knows what's
+   in. It keeps the rows already there (and saves a copy of the list first), and it is all-or-nothing.
 4. **Test accounts (Dav, in the dashboard):** wiz-test > Authentication > Users > Add user > Create new user, with
    "Auto Confirm User" ticked: `staff@example.com`, `seller@example.com` and `buyer@example.com`. `example.com` is
    reserved for examples, so no real person ever gets mail from wiz-test. Type the passwords yourself; never put
    them in chat or in this repository.
-5. **Made-up data:** run `supabase/wiz-test/seed.sql`. It adds the staff account to the desk, an approved
-   "Test Shop" owned by the seller account, the buyer's details and 7 made-up items with a placeholder picture.
-   It refuses to run unless `photo_base` is wiz-test's and every account is `@example.com`. Running it twice is safe.
-6. **Checks:** run `supabase/tests/access_check.sql` (it undoes everything at the end) and Supabase's security
-   advisor on wiz-test. Then `npm run dev`, and sign in as each test account.
+5. **Made-up data:** paste the three accounts' User UIDs into step 2 of `supabase/wiz-test/seed.sql`, then run it.
+   It checks each UID belongs to exactly that account and was confirmed, then adds the staff account to the desk,
+   an approved "Test Shop" owned by the seller account, the buyer's details and 7 made-up items with a
+   placeholder picture. It refuses to run unless this is wiz-test and every account is `@example.com`, it is
+   all-or-nothing, and running it twice is safe.
+6. **Checks:** run `supabase/tests/access_check.sql` (it undoes everything at the end and stops with a list of any
+   line that didn't match) and Supabase's security advisor on wiz-test. Then `npm run dev`, and sign in as each
+   test account.
 
 `tests/wiz-test-files.test.js` checks that these files match the migrations.
 

@@ -11,16 +11,20 @@ const migrations = readdirSync(new URL("../supabase/migrations/", import.meta.ur
   .sort();
 
 test("fix-history.sql lists every migration file, in order, with its exact name", () => {
-  const listed = [...read("supabase/wiz-test/fix-history.sql").matchAll(/\('(\d{14})', '([a-z0-9_]+)'\)/g)].map(
+  const listed = [...read("supabase/wiz-test/fix-history.sql").matchAll(/\('(\d{14})', '([a-z0-9_]+)',/g)].map(
     m => `${m[1]}_${m[2]}.sql`
   );
   assert.deepEqual(listed, migrations);
 });
 
-test("the wiz-test files refuse to run unless the database is wiz-test", () => {
-  for (const f of ["supabase/wiz-test/seed.sql", "supabase/wiz-test/fix-history.sql"]) {
+const WIZ_TEST_SERVER_ID = "7720369675150186069";
+const GUARDED = ["supabase/wiz-test/seed.sql", "supabase/wiz-test/fix-history.sql", "supabase/tests/access_check.sql"];
+
+test("the wiz-test files and the access check refuse to run unless the database is wiz-test", () => {
+  for (const f of GUARDED) {
     const sql = read(f);
     assert.ok(sql.includes(`https://${TEST_REF}.supabase.co/storage/v1/object/public/photos/`), f);
+    assert.ok(sql.includes(`<> '${WIZ_TEST_SERVER_ID}'`), `${f}: checks the database server's own ID`);
     assert.ok(sql.indexOf("raise exception") < sql.search(/\n(insert|delete)/), `${f}: the check comes first`);
     assert.ok(!sql.includes(LIVE_REF), `${f} must not name the live database`);
   }
@@ -48,4 +52,46 @@ test("the newest seller_save_product checks photos against settings.photo_base",
   const sql = read("supabase/migrations/" + last);
   assert.match(sql, /photo_base/);
   assert.match(sql, /prefix := base \|\| 'sellers\/'/);
+});
+
+test("the wiz-test files are all-or-nothing", () => {
+  for (const f of ["supabase/wiz-test/seed.sql", "supabase/wiz-test/fix-history.sql"]) {
+    const sql = read(f).replace(/--.*$/gm, "");
+    assert.match(sql, /^\s*begin;/m, f);
+    assert.match(sql.trimEnd(), /commit;$/, f);
+  }
+  assert.match(read("supabase/tests/access_check.sql").trimEnd(), /rollback;$/);
+});
+
+test("fix-history.sql keeps the rows already there and checks each file really ran", () => {
+  const sql = read("supabase/wiz-test/fix-history.sql").replace(/--.*$/gm, "");
+  assert.doesNotMatch(sql, /\b(delete\s+from|truncate|drop\s+(table|schema|policy|function))\b/i);
+  assert.match(sql, /on conflict \(version\) do nothing/);
+  assert.match(sql, /schema_migrations_before_20261223/);
+  // Every file has its own check (the third value), and a missing one stops everything.
+  const rows = [...sql.matchAll(/\('(\d{14})', '[a-z0-9_]+', (.+)\)[,;]?\n/g)];
+  assert.equal(rows.length, migrations.length);
+  for (const r of rows) assert.ok(r[2].trim().length > 10, r[1]);
+  assert.match(sql, /have not run on wiz-test, so nothing was changed/);
+});
+
+test("the seed gives roles only to the pasted UIDs, after checking each one", () => {
+  const sql = read("supabase/wiz-test/seed.sql").replace(/--.*$/gm, "");
+  assert.match(sql, /PASTE-THE-STAFF-USER-UID/);
+  assert.match(sql, /u\.id = a\.uid::uuid and u\.email = a\.email/);
+  assert.match(sql, /email_confirmed_at is null/);
+  // No role is given by looking an account up by its email.
+  const grants = sql.slice(sql.indexOf("insert into public.admins"));
+  assert.doesNotMatch(grants, /where email =/);
+});
+
+test("the access check is for wiz-test only and tells permission denials from other errors", () => {
+  const sql = read("supabase/tests/access_check.sql");
+  assert.doesNotMatch(sql, /safe to run on the live/i);
+  assert.match(sql, /when insufficient_privilege then/);
+  assert.match(sql, /when others then return 'ERROR '/);
+  assert.match(sql, /Access check FAILED/);
+  // Every group of checks starts from the owner and sets only its own sign-in.
+  const groups = sql.match(/reset role;\nselect pg_temp\.sign_in\(/g) || [];
+  assert.equal(groups.length, 4);
 });
