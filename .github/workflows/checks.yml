@@ -1,0 +1,53 @@
+# Checks every pull request before anyone reviews or merges it. It never publishes anything:
+# publishing stays in deploy.yml, which only runs when a change reaches main.
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  workflow_dispatch: # also lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lint, formatting, tests, build, build check and safety check: the same as "npm run check" on your computer.
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint (mistakes in the code)
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Tests (pretend browser and pretend database)
+        run: npm test
+      - name: Build the website (for the test database)
+        run: npm run build
+      - name: Build check (the finished site doesn't contain the live database)
+        run: npm run check:build
+      - name: Safety check (no secrets, no live database in local code)
+        run: npm run check:safety
+
+  # The description must carry the report from AGENTS.md: task and agent, changes, tests, open issues, next step.
+  report:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pull request report
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-pr-report.js

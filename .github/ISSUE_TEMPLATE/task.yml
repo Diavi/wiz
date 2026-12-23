@@ -1,0 +1,48 @@
+name: Task
+description: One piece of work for one agent. Dav decides who it is assigned to.
+title: "[agent] Short name of the task"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One task, one implementation agent. Replace `[agent]` in the title with the agent's name, like `[codex]`.
+        The agent works on a branch named `<agent>/<issue number>-<short-name>` and opens a draft pull request.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Assigned agent
+      description: Only this agent writes code for this task. Others may review.
+      options:
+        - Claude
+        - Codex
+        - ChatGPT
+        - Dav
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this is done, in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checks that show it works (tests, screens to look at).
+      placeholder: |
+        - [ ] npm run check passes
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope
+      description: What this task must not change.
+  - type: textarea
+    id: approvals
+    attributes:
+      label: Needs Dav's yes before
+      description: Steps in this task that wait for Dav (a database change, anything live, anything that costs money).

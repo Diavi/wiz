@@ -49,8 +49,13 @@ npm install        # once: downloads the tools listed in package.json
 npm run dev        # opens the site at http://localhost:5173/wiz/ and reloads it when you save a file
 ```
 
-Until a test database is set up, the local site uses the **live** database and shows a red bar on every page:
-orders you place there are real. See [docs/test-database.md](docs/test-database.md) to set up a test database.
+Every copy on your computer uses the **test** database (wiz-test), never the live one, and shows a yellow bar
+saying so. Use made-up data only. See [docs/test-database.md](docs/test-database.md).
+
+## Working with AI agents
+
+Claude, ChatGPT and Codex work through GitHub Issues and draft pull requests, one agent per task, and Dav merges.
+The rules are in [AGENTS.md](AGENTS.md) and the flow in [docs/agent-workflow.md](docs/agent-workflow.md).
 
 ## Before you put a change live
 
@@ -58,9 +63,11 @@ orders you place there are real. See [docs/test-database.md](docs/test-database.
 npm run lint       # looks for mistakes in the code
 npm test           # opens each page in a pretend browser and checks the main things still work
 npm run build      # makes the finished site in dist/
+npm run check      # all of the above, plus formatting and the safety check, in one go
 ```
 
-Then commit and push to `main`. GitHub runs the same three checks and publishes the site only if they pass.
+Then push your branch and open a pull request. GitHub runs the same checks on it. Once Dav merges it into `main`,
+GitHub runs them again and publishes the site only if they pass.
 
 ## Database changes
 
@@ -74,7 +81,7 @@ That way the folder always shows exactly how the database was built, and it can 
 
 ## Security
 
-- The key in `src/config.js` is Supabase's *publishable* key. It is meant to be public: the database's own
+- The key in `src/config.js` is Supabase's _publishable_ key. It is meant to be public: the database's own
   rules (row level security) decide what each person may read or change.
 - Never put a secret key (`service_role`), password or bot token in this repository.
 - Buyers' names and phone numbers are only readable by staff. Sellers see their own order lines without them.

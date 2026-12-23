@@ -28,7 +28,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # The one place a LIVE build is made: tools/db-target.js also checks that this is GitHub, this repository
+      # and the main branch, and refuses otherwise. Every other build uses the test database.
       - run: npm run build
+        env:
+          WIZ_DEPLOY_TARGET: live
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -7,7 +7,11 @@ export default [
   js.configs.recommended,
   {
     files: ["src/**/*.js"],
-    languageOptions: {ecmaVersion: 2024, sourceType: "module", globals: globals.browser},
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: "module",
+      globals: {...globals.browser, __WIZ_DB__: "readonly"}
+    },
     rules: {
       "no-unused-vars": ["warn", {args: "none", caughtErrors: "none"}],
       "no-empty": ["error", {allowEmptyCatch: true}]
@@ -22,7 +26,7 @@ export default [
     languageOptions: {ecmaVersion: 2024, sourceType: "script", globals: globals.serviceworker}
   },
   {
-    files: ["*.config.js", "tests/**/*.js"],
+    files: ["*.config.js", "tests/**/*.js", "scripts/**/*.js", "tools/**/*.js"],
     ignores: ["tests/mock-global.js"],
     languageOptions: {ecmaVersion: 2024, sourceType: "module", globals: globals.node}
   }
