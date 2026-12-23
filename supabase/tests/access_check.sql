@@ -18,7 +18,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000bb","r
 set local role authenticated;
 insert into r values ('buyer', 'placed an order', pg_temp.q(format(
   'select public.place_order(%L::jsonb)',
-  json_build_object('items', json_build_array(json_build_object('pid', (select id from public.products where active and review = ''approved'' limit 1), 'qty', 1)), 'phone', '0911000000', 'name', 'Access Check')::text)));
+  json_build_object('items', json_build_array(json_build_object('pid', (select id from public.products where active and review = 'approved' and colors = '[]' and sizes = '[]' order by id limit 1), 'qty', 1)), 'phone', '0911000000', 'name', 'Access Check')::text)));
 reset role;
 
 -- Someone who is not signed in.
