@@ -22,7 +22,7 @@ export default [
     languageOptions: {ecmaVersion: 2024, sourceType: "script", globals: globals.serviceworker}
   },
   {
-    files: ["*.config.js", "tests/**/*.js"],
+    files: ["*.config.js", "tests/**/*.js", "scripts/**/*.js"],
     ignores: ["tests/mock-global.js"],
     languageOptions: {ecmaVersion: 2024, sourceType: "module", globals: globals.node}
   }

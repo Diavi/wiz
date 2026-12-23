@@ -1,22 +1,28 @@
 // WIZ Market settings. Change these here; no other file needs editing for day-to-day settings.
 
-// The Supabase project (Supabase > Project Settings > API).
-// The publishable key is made to be public: what it may do is limited by the database's own rules.
-// Never put a secret key (service_role) here, because everything in this folder ends up on the website.
-//
-// The live database. The website on GitHub Pages always uses it.
-const LIVE_URL = "https://bbkzuzbkrxpvgunhigao.supabase.co";
-const LIVE_KEY = "sb_publishable_rZyefYX805FA4r5Ck23CnA_gbUfKN1v";
+// Which database the site uses is decided in src/lib/db-target.js:
+// - the website always uses the LIVE database;
+// - on your computer (npm run dev) it uses the TEST database from .env.development.local, and refuses to use
+//   the live one unless you add VITE_ALLOW_LIVE_DB=yes on purpose. See .env.example and docs/test-database.md.
+// Never put a secret key (service_role) anywhere in this folder: everything here ends up on the website.
+import {pickDatabase} from "./lib/db-target.js";
 
-// On your computer (npm run dev), a file called .env.development.local can point the site at a TEST database
-// instead, so trying things out never touches real orders. See .env.example and docs/test-database.md.
 const env = import.meta.env;
-export const SUPABASE_URL = env.VITE_SUPABASE_URL || LIVE_URL;
-export const SUPABASE_KEY = env.VITE_SUPABASE_KEY || LIVE_KEY;
+const db = pickDatabase({
+  production: !!env.PROD,
+  url: env.VITE_SUPABASE_URL,
+  key: env.VITE_SUPABASE_KEY,
+  allowLive: env.VITE_ALLOW_LIVE_DB
+});
+// A second lock behind the one in vite.config.js: never connect anywhere when the choice isn't safe.
+if (db.error) throw new Error(db.error);
 
-// True when the copy on your computer is talking to the live database (no test database set up).
+export const SUPABASE_URL = db.url;
+export const SUPABASE_KEY = db.key;
+
+// True when the copy on your computer is talking to the live database (only with VITE_ALLOW_LIVE_DB=yes).
 // The pages then show a red warning bar, so a test order is never placed by mistake.
-export const DEV_ON_LIVE_DB = !!env.DEV && SUPABASE_URL === LIVE_URL;
+export const DEV_ON_LIVE_DB = !!env.DEV && db.isLive;
 
 // The Telegram name buyers can write to (without the @).
 export const TELEGRAM = "WIZ_MARKET";
