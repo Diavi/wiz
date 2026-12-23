@@ -35,9 +35,6 @@ Try the test copy on at least two phones, ideally a cheap Android and an iPhone.
 - [ ] Add to home screen works (Account > Add WIZ to your phone), and the app opens from the icon.
 - [ ] Turn on airplane mode, open the app from the icon: it shows the last saved pages instead of a blank screen.
 
-Speed on mobile data can be checked on the live website by looking only: open pages, don't order, sign up,
-review or send messages there.
-
 ## 3. Amharic
 
 Ask someone who reads Amharic well (not a translation tool) to check every screen of the test copy with the
