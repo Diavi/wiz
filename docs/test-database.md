@@ -49,7 +49,7 @@ ID changes and the files stop: then update it in those files, after checking the
 
 1. **Tables and rules:** run every file in `supabase/migrations/`, oldest first, exactly as written. Supabase asks
    for an OK on files that remove old rules (`drop policy`) before adding stricter ones; wiz-test is empty, so
-   nothing is lost. (On 20 Dec 2026 the first 11 files went in; the rest are still to run.)
+   nothing is lost. (Done on wiz-test: the first 11 files on 20 Dec 2026, the other 9 on 23 Dec 2026.)
 2. **Photo address:** tell wiz-test where its own photos live, so sellers can add items with photos:
    ```sql
    update public.settings
