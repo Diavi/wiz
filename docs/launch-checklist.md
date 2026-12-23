@@ -26,7 +26,8 @@ Where things stand on 20 Dec 2026. [x] is done, [ ] is still to do.
 
 - [ ] Desk > Prices and markets: how buyers pay (and the QR picture), and the next shipment date.
 - [ ] `src/config.js`: DELIVERY_DAYS matches how long shipping really takes.
-- [ ] Pilot test: one real order, two phones, an Amharic reader (see [pilot-test.md](pilot-test.md)).
+- [ ] Pilot test on the test copy with made-up data: one order end to end, two phones, an Amharic reader
+      (see [pilot-test.md](pilot-test.md)).
 - [ ] A few prices checked against Addis shops.
 - [ ] Decide: does the item price include delivery inside Addis, or is there a delivery fee? Then say so in the shop.
 

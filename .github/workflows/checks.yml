@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Lint, formatting, tests, build and the safety check: the same as "npm run check" on your computer.
+  # Lint, formatting, tests, build, build check and safety check: the same as "npm run check" on your computer.
   code:
     runs-on: ubuntu-latest
     steps:
@@ -31,8 +31,10 @@ jobs:
         run: npm run format:check
       - name: Tests (pretend browser and pretend database)
         run: npm test
-      - name: Build the website
+      - name: Build the website (for the test database)
         run: npm run build
+      - name: Build check (the finished site doesn't contain the live database)
+        run: npm run check:build
       - name: Safety check (no secrets, no live database in local code)
         run: npm run check:safety
 

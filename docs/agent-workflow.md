@@ -47,7 +47,8 @@ Dav asks for something
 | Formatting       | code laid out the same way everywhere (Prettier)                               |
 | Tests            | each page still works in a pretend browser with a pretend database             |
 | Build            | the website can still be built                                                 |
-| Safety check     | no `.env` files or secret keys, and no live database address in local code     |
+| Build check      | the finished test build doesn't contain the live database                      |
+| Safety check     | no `.env` files or secret keys; no live database address or switch in the code |
 | Report (PR only) | the description has all five report sections and exactly one `Assigned agent:` |
 
 A red check means the pull request is not ready. The checks never publish anything.
@@ -74,14 +75,14 @@ A red check means the pull request is not ready. The checks never publish anythi
 
 ## Databases
 
-| Where                          | Database                                 | Used for                |
-| ------------------------------ | ---------------------------------------- | ----------------------- |
-| `npm test` and GitHub's checks | a pretend one (`tests/mock-supabase.js`) | automatic checks        |
-| `npm run dev` on your computer | **wiz-test** (`fjopinlzsdsvwwyapqsk`)    | trying changes by hand  |
-| the website                    | **WIZ**, live (`bbkzuzbkrxpvgunhigao`)   | real buyers and sellers |
+| Where                         | Database                                 | Used for                |
+| ----------------------------- | ---------------------------------------- | ----------------------- |
+| `npm test`                    | a pretend one (`tests/mock-supabase.js`) | automatic checks        |
+| `npm run dev`, build, preview | **wiz-test** (`fjopinlzsdsvwwyapqsk`)    | trying changes by hand  |
+| the website                   | **WIZ**, live (`bbkzuzbkrxpvgunhigao`)   | real buyers and sellers |
 
-`npm run dev` refuses to start without a test database instead of falling back to live. See
-[test-database.md](test-database.md).
+Only GitHub's deploy workflow builds for the live database. Every copy on a computer uses wiz-test, with made-up
+data only. See [test-database.md](test-database.md).
 
 ## Suggested repository settings (Dav's to switch on)
 

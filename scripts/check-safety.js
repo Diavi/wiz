@@ -4,11 +4,13 @@
 // It fails when it finds:
 // 1. an .env file (only .env.example may be committed; .env files hold each person's own settings)
 // 2. a secret key: a Supabase secret key (sb_secret_...), a service_role key, a private key or a Telegram bot token
-// 3. the live database's address in website code outside src/lib/db-target.js, the one place that may name it
-// 4. the live database in .env.example, which must point at the test database
+// 3. the live database's address or key in code outside tools/db-target.js, the one place that may name it
+// 4. a way back to the live database from a computer: VITE_ALLOW_LIVE_DB, or site code reading VITE_SUPABASE_*
+//    settings itself instead of using what the build chose
+// 5. the live database in .env.example, which must point at the test database
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
-import {LIVE_REF} from "../src/lib/db-target.js";
+import {LIVE_REF, LIVE_KEY} from "../tools/db-target.js";
 
 const files = execFileSync("git", ["ls-files", "-z"], {encoding: "utf8"}).split("\0").filter(Boolean);
 const problems = [];
@@ -40,10 +42,15 @@ for (const file of files) {
   if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) problems.push(`${file}: contains a private key`);
   if (/\b\d{8,10}:AA[\w-]{33}\b/.test(text)) problems.push(`${file}: looks like a Telegram bot token`);
 
-  const isSiteCode = /^(src\/|[^/]+\.html$|vite\.config\.js$)/.test(file);
-  if (isSiteCode && file !== "src/lib/db-target.js" && text.includes(LIVE_REF))
-    problems.push(`${file}: names the live database; use src/lib/db-target.js instead`);
-  if (file === ".env.example" && text.includes(LIVE_REF))
+  const isCode = /^(src\/|tools\/|scripts\/|tests\/|public\/|[^/]+\.html$|[^/]+\.config\.js$)/.test(file);
+  if (isCode && file !== "tools/db-target.js" && (text.includes(LIVE_REF) || text.includes(LIVE_KEY)))
+    problems.push(`${file}: names the live database; only tools/db-target.js may`);
+  const mayNameOldSwitch = /^(tools\/db-target\.js|scripts\/check-safety\.js|tests\/.*)$|\.md$/.test(file);
+  if (!mayNameOldSwitch && /VITE_ALLOW_LIVE_DB/.test(text))
+    problems.push(`${file}: VITE_ALLOW_LIVE_DB is not allowed; a computer can't use the live database`);
+  if (/^src\//.test(file) && /import\.meta\.env\.VITE_SUPABASE/.test(text))
+    problems.push(`${file}: reads VITE_SUPABASE_* itself; use SUPABASE_URL and SUPABASE_KEY from src/config.js`);
+  if (file === ".env.example" && (text.includes(LIVE_REF) || text.includes(LIVE_KEY)))
     problems.push(".env.example: must point at the test database, not live");
 }
 

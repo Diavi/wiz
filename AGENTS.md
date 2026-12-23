@@ -35,7 +35,7 @@ The full flow is in [docs/agent-workflow.md](docs/agent-workflow.md).
    Don't use the branch names `workspace/codex`, `workspace/claude` or `workspace/gemini`: Dav uses them locally.
 3. **Never on `main`.** Don't push to `main`, merge, rebase someone else's branch, or deploy. Dav merges.
 4. **Never the live database.** Don't read, change or delete live data, and don't connect to the live project from
-   your computer or tools. `npm run dev` uses wiz-test (see below). If a task seems to need live data, stop and ask.
+   your computer or tools. Every copy on a computer uses wiz-test (see below). If a task seems to need live data, stop and ask.
 5. **Database changes only as migration files.** Add `supabase/migrations/YYYYMMDDHHMMSS_what_it_does.sql`.
    Applying a migration to **any** database, even wiz-test, needs Dav's yes first. Only Dav applies one to live.
 6. **No secrets in the repository.** Only publishable keys (`sb_publishable_...`) may appear. Never commit a
@@ -66,16 +66,16 @@ Use `.github/pull_request_template.md`. GitHub checks that the description has a
 
 ## Running it on your computer
 
-Copy `.env.example` to `.env.development.local` and fill in wiz-test's publishable key. `npm run dev` then uses
-wiz-test. Without that file it **refuses to start** rather than fall back to live data. Only Dav may set
-`VITE_ALLOW_LIVE_DB=yes`, and only on purpose. See [docs/test-database.md](docs/test-database.md).
+`npm run dev`, `npm run build` and `npm run preview` always use wiz-test. No setting, `.env` file or command
+makes a computer use the live database: anything that tries stops with an error. Only GitHub's deploy workflow
+builds the live site. Use made-up data only in wiz-test. See [docs/test-database.md](docs/test-database.md).
 
 ## How the code is written
 
 - Plain JavaScript modules. Keep files small and each one about one job. Pages start at `src/<page>/main.js`.
 - Every file starts with a comment saying what it is for. Comments explain _why_, in plain English: Dav reads
   every change.
-- Only `src/lib/db-target.js` names the live database. Everything else gets it from `src/config.js`.
+- Only `tools/db-target.js` names the live database. Site code gets the database from `src/config.js`.
 - Prettier settings are in `.prettierrc.json` (120 characters a line).
 
 ## Words buyers see

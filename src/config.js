@@ -1,28 +1,17 @@
 // WIZ Market settings. Change these here; no other file needs editing for day-to-day settings.
 
-// Which database the site uses is decided in src/lib/db-target.js:
-// - the website always uses the LIVE database;
-// - on your computer (npm run dev) it uses the TEST database from .env.development.local, and refuses to use
-//   the live one unless you add VITE_ALLOW_LIVE_DB=yes on purpose. See .env.example and docs/test-database.md.
+// Which database the site uses is decided while it is built (tools/db-target.js), never here:
+// - the website on diavi.github.io uses the LIVE database;
+// - every copy on a computer (npm run dev, build, preview) uses the TEST database, wiz-test. No setting changes that.
 // Never put a secret key (service_role) anywhere in this folder: everything here ends up on the website.
-import {pickDatabase} from "./lib/db-target.js";
+import {useDatabase} from "./lib/db-guard.js";
 
-const env = import.meta.env;
-const db = pickDatabase({
-  production: !!env.PROD,
-  url: env.VITE_SUPABASE_URL,
-  key: env.VITE_SUPABASE_KEY,
-  allowLive: env.VITE_ALLOW_LIVE_DB
-});
-// A second lock behind the one in vite.config.js: never connect anywhere when the choice isn't safe.
-if (db.error) throw new Error(db.error);
+const db = useDatabase(typeof __WIZ_DB__ === "object" ? __WIZ_DB__ : null, location.hostname);
 
 export const SUPABASE_URL = db.url;
 export const SUPABASE_KEY = db.key;
-
-// True when the copy on your computer is talking to the live database (only with VITE_ALLOW_LIVE_DB=yes).
-// The pages then show a red warning bar, so a test order is never placed by mistake.
-export const DEV_ON_LIVE_DB = !!env.DEV && db.isLive;
+// "live" on the website, "test" everywhere else. Test copies show a yellow bar (src/lib/dev-warning.js).
+export const DB_TARGET = db.target;
 
 // The Telegram name buyers can write to (without the @).
 export const TELEGRAM = "WIZ_MARKET";

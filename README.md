@@ -46,12 +46,11 @@ You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install        # once: downloads the tools listed in package.json
-cp .env.example .env.development.local   # once: then paste the test database's publishable key into it
 npm run dev        # opens the site at http://localhost:5173/wiz/ and reloads it when you save a file
 ```
 
-Your computer uses the **test** database (wiz-test), never the live one. Without `.env.development.local`,
-`npm run dev` stops and says what to do. See [docs/test-database.md](docs/test-database.md).
+Every copy on your computer uses the **test** database (wiz-test), never the live one, and shows a yellow bar
+saying so. Use made-up data only. See [docs/test-database.md](docs/test-database.md).
 
 ## Working with AI agents
 
