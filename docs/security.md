@@ -6,7 +6,7 @@ The database decides, not the website: these rules hold even for someone who rea
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Anyone (not signed in)    | see approved items and shops, place an order, track an order by its code (no name, phone or city), send a payment number for an order that has a final price | read orders, buyers' details, sellers' details, staff list, messages or unapproved reviews; change any price or setting |
 | A signed-in buyer         | everything above, plus see their own orders and details, and message about their own orders                                                                  | see anyone else's orders, details or messages                                                                           |
-| A seller                  | add and change their own items (each change waits for staff), see their own order lines (no buyer name or phone), mark them ready                            | see other shops, buyers' details, or approve anything                                                                   |
+| A seller                  | add and change their own items (each change waits for staff), see their own order lines (no buyer name or phone), mark them ready                            | see or change another shop's items, orders, messages, details or papers; see buyers' details; approve anything          |
 | Staff (the `admins` list) | everything on the desk                                                                                                                                       | add staff from the website: staff are added only in the Supabase dashboard                                              |
 
 These rules are checked by `supabase/tests/access_check.sql`, on the **test database (wiz-test) only**, never on live.
@@ -14,7 +14,9 @@ It refuses to run anywhere else, and changes nothing: everything is undone at th
 should happen, permission denials are kept apart from unexpected errors, and it stops with a list of any line
 that didn't match. Because the test database is built from the same migration files, what passes there holds
 for live too.
-An earlier version last ran on 20 Dec 2026, with all checks passed. The next run is on wiz-test, once it is built.
+Last run on wiz-test on 24 Dec 2026: all 24 lines passed. The 16 seller-to-seller lines (one pretend seller trying to
+reach another's items, orders, messages, details and papers) were added after that run, pass on a local copy, and must
+pass on wiz-test before the next deploy.
 
 ## Staff accounts
 

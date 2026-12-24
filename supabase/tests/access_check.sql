@@ -102,7 +102,66 @@ insert into r (who, what, expect, result) values
   ('other account', 'read the buyer''s messages', 'blocked', pg_temp.q('select coalesce(public.order_thread((select result from r where what = ''placed an order''))->>''as'', ''none'')')),
   ('other account', 'write in the buyer''s messages', 'blocked', pg_temp.q('select public.post_order_message((select result from r where what = ''placed an order''), null, ''hi'')::text'));
 
--- 8. The verdict.
+-- 8. Two sellers must never see or change each other's shop.
+--    Two pretend sellers, A and B, each with one item and one paid order, plus a private papers file and a
+--    message for B (all undone at the end). Seller A then tries to reach each of seller B's things.
+reset role;
+select pg_temp.sign_in(null);
+create temp table k (name text primary key, val text) on commit drop;
+grant all on k to anon, authenticated;
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000000a1', 'access-check-seller-a@example.com', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000b1', 'access-check-seller-b@example.com', 'authenticated', 'authenticated');
+insert into public.sellers (id, name, slug, kind, status, source, about, city) values
+  ('00000000-0000-0000-0000-00000000aaaa', 'Access Check Shop A', 'access-check-a', 'shop', 'approved', 'WIZ seller', 'Made up.', 'Addis Ababa'),
+  ('00000000-0000-0000-0000-00000000bbbb', 'Access Check Shop B', 'access-check-b', 'shop', 'approved', 'WIZ seller', 'Made up.', 'Addis Ababa');
+insert into public.seller_accounts (seller_id, owner, phone, sells, doc_path) values
+  ('00000000-0000-0000-0000-00000000aaaa', '00000000-0000-0000-0000-0000000000a1', '0900000011', 'Made up A', ''),
+  ('00000000-0000-0000-0000-00000000bbbb', '00000000-0000-0000-0000-0000000000b1', '0900000012', 'Made up B', '00000000-0000-0000-0000-0000000000b1/licence.jpg');
+with ins as (
+  insert into public.products (seller_id, market, shop, store, brand, en, am, price, birr, size, cat, img, colors, sizes, days, wholesale, review, sort)
+  values ('00000000-0000-0000-0000-00000000aaaa', 'et', 'WIZ seller', 'Access Check Shop A', '', 'Access check item A', '', 0, 100, 's', 'other', 'icon-512.png', '[]', '[]', 3, false, 'approved', 9000),
+         ('00000000-0000-0000-0000-00000000bbbb', 'et', 'WIZ seller', 'Access Check Shop B', '', 'Access check item B', '', 0, 200, 's', 'other', 'icon-512.png', '[]', '[]', 3, false, 'approved', 9001)
+  returning id, en)
+insert into k select case en when 'Access check item A' then 'item A' else 'item B' end, id::text from ins;
+insert into storage.objects (bucket_id, name, owner)
+values ('seller-docs', '00000000-0000-0000-0000-0000000000b1/licence.jpg', '00000000-0000-0000-0000-0000000000b1');
+
+-- The pretend buyer orders one item from each shop, staff marks both paid, and B writes on its order.
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000bb');
+set local role authenticated;
+insert into k values
+  ('order A', public.place_order(json_build_object('items', json_build_array(json_build_object('pid', (select val from k where name = 'item A')::bigint, 'qty', 1)), 'phone', '0900000009', 'name', 'Access Check')::jsonb)),
+  ('order B', public.place_order(json_build_object('items', json_build_array(json_build_object('pid', (select val from k where name = 'item B')::bigint, 'qty', 1)), 'phone', '0900000009', 'name', 'Access Check')::jsonb));
+reset role;
+select pg_temp.sign_in(null);
+update public.orders set deposit_paid = true where code in (select val from k where name in ('order A', 'order B'));
+insert into public.order_messages (order_id, seller_id, sender, sender_id, body)
+select o.id, '00000000-0000-0000-0000-00000000bbbb', 'seller', '00000000-0000-0000-0000-0000000000b1', 'Private note from shop B'
+from public.orders o where o.code = (select val from k where name = 'order B');
+
+-- Seller A signs in. The first three lines prove A still sees its own things, so a 0 below means blocked, not broken.
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('seller A', 'sees its own shop', 'Access Check Shop A', pg_temp.q('select public.seller_me()->>''name''')),
+  ('seller A', 'sees its own item', '1', pg_temp.q(format('select count(*)::text from public.seller_products() x where (x->>''id'')::bigint = %s', (select val from k where name = 'item A')))),
+  ('seller A', 'sees its own order', '1', pg_temp.q(format('select count(*)::text from public.seller_orders() x where x->>''code'' = %L', (select val from k where name = 'order A')))),
+  ('seller A', 'B''s private details (phone, papers)', 'blocked', pg_temp.q('select count(*)::text from public.seller_accounts where seller_id = ''00000000-0000-0000-0000-00000000bbbb''')),
+  ('seller A', 'B''s item in its own list', 'blocked', pg_temp.q(format('select count(*)::text from public.seller_products() x where (x->>''id'')::bigint = %s', (select val from k where name = 'item B')))),
+  ('seller A', 'edit B''s item', 'blocked', pg_temp.q(format('select public.seller_save_product(%L::jsonb)::text', json_build_object('id', (select val from k where name = 'item B'), 'en', 'Taken over', 'am', '', 'birr', 1, 'days', 3, 'cat', 'other', 'img', (select photo_base from public.settings where id = 1) || 'sellers/00000000-0000-0000-0000-0000000000a1/x.jpg')::text))),
+  ('seller A', 'hide B''s item', 'blocked', pg_temp.q(format('select public.seller_set_active(%s, false)::text', (select val from k where name = 'item B')))),
+  ('seller A', 'change B''s price directly', 'blocked', pg_temp.q(format('with u as (update public.products set birr = 1 where id = %s returning 1) select count(*)::text from u', (select val from k where name = 'item B')))),
+  ('seller A', 'B''s order in its own list', 'blocked', pg_temp.q(format('select count(*)::text from public.seller_orders() x where x->>''code'' = %L', (select val from k where name = 'order B')))),
+  ('seller A', 'mark B''s order ready', 'blocked', pg_temp.q(format('select public.seller_mark_ready(%L)::text', (select val from k where name = 'order B')))),
+  ('seller A', 'read B''s order messages', 'blocked', pg_temp.q(format('select coalesce(public.order_thread(%L)->>''as'', ''none'')', (select val from k where name = 'order B')))),
+  ('seller A', 'B''s messages in the table', 'blocked', pg_temp.q('select count(*)::text from public.order_messages where seller_id = ''00000000-0000-0000-0000-00000000bbbb''')),
+  ('seller A', 'B''s order in its message counts', 'false', pg_temp.q(format('select (public.message_counts() ? %L)::text', (select val from k where name = 'order B')))),
+  ('seller A', 'write on B''s order', 'blocked', pg_temp.q(format('select public.post_order_message(%L, null, ''hi'')::text', (select val from k where name = 'order B')))),
+  ('seller A', 'B''s private papers file', 'blocked', pg_temp.q('select count(*)::text from storage.objects where bucket_id = ''seller-docs'' and name like ''00000000-0000-0000-0000-0000000000b1/%''')),
+  ('seller A', 'edit B''s shop page', 'blocked', pg_temp.q('with u as (update public.sellers set about = ''Taken over'' where id = ''00000000-0000-0000-0000-00000000bbbb'' returning 1) select count(*)::text from u'));
+
+-- 9. The verdict.
 reset role;
 select pg_temp.sign_in(null);
 select n, who, what, expect, result, pg_temp.ok(expect, result) as ok from r order by n;

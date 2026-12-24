@@ -93,5 +93,34 @@ test("the access check is for wiz-test only and tells permission denials from ot
   assert.match(sql, /Access check FAILED/);
   // Every group of checks starts from the owner and sets only its own sign-in.
   const groups = sql.match(/reset role;\nselect pg_temp\.sign_in\(/g) || [];
-  assert.equal(groups.length, 4);
+  assert.equal(groups.length, 6);
+});
+
+test("the access check proves one seller can't reach another seller's things", () => {
+  const sql = read("supabase/tests/access_check.sql");
+  const part = sql.slice(sql.indexOf("-- 8. Two sellers"), sql.indexOf("-- 9. The verdict."));
+  assert.ok(part.length > 0, "the seller-to-seller section is missing");
+  // Seller A first sees its own shop, item and order, so a blocked line means blocked and not broken.
+  for (const own of ["sees its own shop", "sees its own item", "sees its own order"])
+    assert.match(part, new RegExp(own));
+  // Then every way into seller B's things is tried and must be blocked.
+  for (const fn of [
+    "seller_accounts",
+    "seller_products()",
+    "seller_save_product",
+    "seller_set_active",
+    "update public.products",
+    "seller_orders()",
+    "seller_mark_ready",
+    "order_thread",
+    "order_messages",
+    "message_counts",
+    "post_order_message",
+    "seller-docs",
+    "update public.sellers"
+  ]) {
+    assert.ok(part.includes(fn), `seller A is never tried against ${fn}`);
+  }
+  // B's order is paid first, so "mark ready" is refused because it is B's, not because it is unpaid.
+  assert.match(part, /set deposit_paid = true/);
 });
