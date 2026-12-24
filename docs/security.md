@@ -14,10 +14,14 @@ It refuses to run anywhere else, and changes nothing: everything is undone at th
 should happen, permission denials are kept apart from unexpected errors, and it stops with a list of any line
 that didn't match. Because the test database is built from the same migration files, what passes there holds
 for live too.
-Last run on wiz-test on 24 Dec 2026: all 40 lines passed, including the 16 seller-to-seller lines (one pretend
-seller trying to reach another's items, orders, messages, details and papers). The 13 lines for issue #5 (53 in
-all) passed on a local copy built from the migration files; on wiz-test they wait until that migration is in. Run it again after any change to
-the migrations, and before each deploy.
+Last run on wiz-test on 24 Dec 2026, with `20261224180000_security_hardening.sql` in: all 53 lines passed. With
+`20261224190000_security_review_fixes.sql` the check has 58 lines; they passed on a local copy built from the
+migration files, and wait for that file to be on wiz-test. Run it again after any change to the migrations, and
+before each deploy.
+
+`supabase/tests/concurrency_check.sh` checks what happens when two people act at the same moment (8 orders from one
+phone at once; staff hiding an item while the seller presses Show). It needs several database connections at once,
+so it runs only on a local copy on your computer, and refuses any other database.
 
 ## Supabase's security check (Advisors > Security)
 
@@ -37,6 +41,17 @@ Three real gaps turned up while checking, closed in `20261224180000_security_har
 2. **Staff's Hide sticks.** When staff hides an item on the desk, the seller can no longer show it again.
 3. **A limit on orders.** One phone number can place at most 5 orders in an hour.
 
+ChatGPT's review of PR #6 led to `20261224190000_security_review_fixes.sql`:
+
+4. **At the same moment.** Orders from one phone number wait in line, so 8 sent at once still save only 5. The
+   seller's Show waits for a Hide that staff is saving, so staff wins.
+5. **Items hidden before the fix.** Every seller item that was hidden counts as hidden by staff. If a seller had
+   paused it themselves, staff can show it again on the desk.
+6. **The payment number.** The website keeps the first number a buyer sends; a second one is refused. A buyer who
+   typed it wrong messages WIZ. Track shows only the last 4 characters.
+7. **Longer order codes.** New codes have 8 characters (about 850 billion possibilities). Old 5-character codes
+   still work.
+
 The Supabase warnings stay listed after this, because the 31 functions are still meant to be called.
 
 ## Staff accounts
@@ -49,7 +64,8 @@ The Supabase warnings stay listed after this, because the 31 functions are still
 ## Known limits
 
 - An order code works like a ticket: anyone who has it can see that order's progress and price (never the buyer's
-  name or phone) and can send a payment number for it. Codes are random, about 28 million possibilities.
-- Later (issue #5): longer order codes; a payment number can be replaced by anyone with the code until staff marks
-  the order paid; a rejected seller can apply again (staff still approves); move `is_admin` and `owns_order` out of
+  name or phone) and can send the first payment number for it. New codes are random, 8 characters.
+- The order limit is per phone number: someone who types a new number each time gets past it. A "prove you're human"
+  check would stop that (later).
+- Later (issue #5): a rejected seller can apply again (staff still approves); move `is_admin` and `owns_order` out of
   the website's API to quiet two warnings.

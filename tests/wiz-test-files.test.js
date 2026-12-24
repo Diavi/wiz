@@ -98,7 +98,7 @@ test("the access check is for wiz-test only and tells permission denials from ot
   assert.match(sql, /Access check FAILED/);
   // Every group of checks starts from the owner and sets only its own sign-in.
   const groups = sql.match(/reset role;\nselect pg_temp\.sign_in\(/g) || [];
-  assert.equal(groups.length, 13);
+  assert.equal(groups.length, 15);
 });
 
 test("the access check proves one seller can't reach another seller's things", () => {
@@ -158,4 +158,38 @@ test("the security fixes (issue #5) close the three gaps and the access check pr
   // The refusals are matched word for word, so a different error can't pass as "blocked".
   assert.match(part, /'refused: WIZ staff hid this item/);
   assert.match(part, /'refused: You placed several orders in the last hour/);
+});
+
+test("the review fixes (issue #5, ChatGPT) make the limit and the Hide safe at the same moment, and guard payments", () => {
+  const mig = read("supabase/migrations/20261224190000_security_review_fixes.sql");
+  // Items hidden before the first fix count as hidden by staff (seller items only).
+  assert.match(mig, /update public\.products p set staff_hidden = true/);
+  assert.match(mig, /exists \(select 1 from public\.seller_accounts a where a\.seller_id = p\.seller_id\)/);
+  // The seller's Show locks the item first; orders from one phone wait in line before they are counted.
+  assert.match(mig, /for update of p;/);
+  assert.ok(mig.indexOf("pg_advisory_xact_lock") < mig.indexOf(">= 5 then"), "the lock must come before the count");
+  // Payment number: only the first one is kept, and Track shows the last 4 characters.
+  assert.match(mig, /number already sent/);
+  assert.match(mig, /right\(o\.pay_ref, 4\)/);
+  // New codes have 8 characters, and the table still accepts the old 5-character ones.
+  assert.match(mig, /generate_series\(1, 8\)/);
+  assert.match(mig, /\^WIZ-\(\[A-Z0-9\]\{5\}\|\[A-Z0-9\]\{8\}\)\$/);
+
+  const sql = read("supabase/tests/access_check.sql");
+  assert.match(sql, /when 'order code' then result ~ '\^WIZ-\[A-Z0-9\]\{8\}\$'/);
+  for (const line of [
+    "replaces the payment number",
+    "Track shows the payment number",
+    "an old 5-character code still fits"
+  ])
+    assert.ok(sql.includes(line), `the access check has no line "${line}"`);
+});
+
+test("the concurrency check only runs on a database on this computer", () => {
+  const sh = read("supabase/tests/concurrency_check.sh");
+  assert.match(sh, /"" \| \/\* \| localhost \| 127\.0\.0\.1\) ;;/);
+  assert.match(sh, /is not this computer/);
+  assert.ok(!sh.includes(LIVE_REF) && !sh.includes(TEST_REF), "it must not name a hosted database");
+  assert.match(sh, /expected 5 saved, 3 refused/);
+  assert.match(sh, /still hidden/);
 });
