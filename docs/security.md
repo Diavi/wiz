@@ -14,9 +14,9 @@ It refuses to run anywhere else, and changes nothing: everything is undone at th
 should happen, permission denials are kept apart from unexpected errors, and it stops with a list of any line
 that didn't match. Because the test database is built from the same migration files, what passes there holds
 for live too.
-Last run on wiz-test on 24 Dec 2026: all 24 lines passed. The 16 seller-to-seller lines (one pretend seller trying to
-reach another's items, orders, messages, details and papers) were added after that run, pass on a local copy, and must
-pass on wiz-test before the next deploy.
+Last run on wiz-test on 24 Dec 2026: all 40 lines passed, including the 16 seller-to-seller lines (one pretend
+seller trying to reach another's items, orders, messages, details and papers). Run it again after any change to
+the migrations, and before each deploy.
 
 ## Staff accounts
 
