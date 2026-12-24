@@ -38,6 +38,8 @@ The full flow is in [docs/agent-workflow.md](docs/agent-workflow.md).
    your computer or tools. Every copy on a computer uses wiz-test (see below). If a task seems to need live data, stop and ask.
 5. **Database changes only as migration files.** Add `supabase/migrations/YYYYMMDDHHMMSS_what_it_does.sql`.
    Applying a migration to **any** database, even wiz-test, needs Dav's yes first. Only Dav applies one to live.
+   Before **every** operation on a hosted database, even a read, check the project's name and ref first
+   (wiz-test is `fjopinlzsdsvwwyapqsk`), and only ever pass that ref to a tool.
 6. **No secrets in the repository.** Only publishable keys (`sb_publishable_...`) may appear. Never commit a
    `service_role` or `sb_secret_` key, a password, a bot token or an `.env` file. `npm run check:safety` checks this.
 7. **Nothing that costs money** (hosting, a paid plan, a domain, an API) without Dav's yes.
