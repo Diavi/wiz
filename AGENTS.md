@@ -37,7 +37,8 @@ The full flow is in [docs/agent-workflow.md](docs/agent-workflow.md).
 4. **Never the live database.** Don't read, change or delete live data, and don't connect to the live project from
    your computer or tools. Every copy on a computer uses wiz-test (see below). If a task seems to need live data, stop and ask.
 5. **Database changes only as migration files.** Add `supabase/migrations/YYYYMMDDHHMMSS_what_it_does.sql`.
-   Applying a migration to **any** database, even wiz-test, needs Dav's yes first. Only Dav applies one to live.
+   A new function starts closed: if the website calls it, the migration opens it with `grant execute ... to anon,
+authenticated` (see [docs/security.md](docs/security.md)). Applying a migration to **any** database, even wiz-test, needs Dav's yes first. Only Dav applies one to live.
    Before **every** operation on a hosted database, even a read, check the project's name and ref first
    (wiz-test is `fjopinlzsdsvwwyapqsk`), and only ever pass that ref to a tool.
 6. **No secrets in the repository.** Only publishable keys (`sb_publishable_...`) may appear. Never commit a

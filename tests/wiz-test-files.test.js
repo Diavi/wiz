@@ -9,12 +9,17 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const migrations = readdirSync(new URL("../supabase/migrations/", import.meta.url))
   .filter(f => f.endsWith(".sql"))
   .sort();
+// fix-history.sql was a one-time repair of wiz-test's history for the first 20 files (up to 23 Dec). Files added
+// later are recorded when each one is applied, so they don't belong in it.
+const HISTORY_FIXED_UP_TO = "20261223163000_photo_base_from_settings.sql";
+const historyFixed = migrations.filter(f => f <= HISTORY_FIXED_UP_TO);
 
-test("fix-history.sql lists every migration file, in order, with its exact name", () => {
+test("fix-history.sql lists every migration file up to 23 Dec, in order, with its exact name", () => {
   const listed = [...read("supabase/wiz-test/fix-history.sql").matchAll(/\('(\d{14})', '([a-z0-9_]+)',/g)].map(
     m => `${m[1]}_${m[2]}.sql`
   );
-  assert.deepEqual(listed, migrations);
+  assert.equal(historyFixed.length, 20);
+  assert.deepEqual(listed, historyFixed);
 });
 
 const WIZ_TEST_SERVER_ID = "7720369675150186069";
@@ -70,7 +75,7 @@ test("fix-history.sql keeps the rows already there and checks each file really r
   assert.match(sql, /schema_migrations_before_20261223/);
   // Every file has its own check (the third value), and a missing one stops everything.
   const rows = [...sql.matchAll(/\('(\d{14})', '[a-z0-9_]+', (.+)\)[,;]?\n/g)];
-  assert.equal(rows.length, migrations.length);
+  assert.equal(rows.length, historyFixed.length);
   for (const r of rows) assert.ok(r[2].trim().length > 10, r[1]);
   assert.match(sql, /have not run on wiz-test, so nothing was changed/);
 });
@@ -93,12 +98,12 @@ test("the access check is for wiz-test only and tells permission denials from ot
   assert.match(sql, /Access check FAILED/);
   // Every group of checks starts from the owner and sets only its own sign-in.
   const groups = sql.match(/reset role;\nselect pg_temp\.sign_in\(/g) || [];
-  assert.equal(groups.length, 6);
+  assert.equal(groups.length, 13);
 });
 
 test("the access check proves one seller can't reach another seller's things", () => {
   const sql = read("supabase/tests/access_check.sql");
-  const part = sql.slice(sql.indexOf("-- 8. Two sellers"), sql.indexOf("-- 9. The verdict."));
+  const part = sql.slice(sql.indexOf("-- 8. Two sellers"), sql.indexOf("-- 9. Fixes from issue #5"));
   assert.ok(part.length > 0, "the seller-to-seller section is missing");
   // Seller A first sees its own shop, item and order, so a blocked line means blocked and not broken.
   for (const own of ["sees its own shop", "sees its own item", "sees its own order"])
@@ -123,4 +128,34 @@ test("the access check proves one seller can't reach another seller's things", (
   }
   // B's order is paid first, so "mark ready" is refused because it is B's, not because it is unpaid.
   assert.match(part, /set deposit_paid = true/);
+});
+
+test("the security fixes (issue #5) close the three gaps and the access check proves it", () => {
+  const mig = read("supabase/migrations/20261224180000_security_hardening.sql");
+  // New functions start closed: Postgres's own "everyone" right and Supabase's anon/authenticated rights.
+  assert.match(mig, /alter default privileges for role postgres revoke execute on functions from public;/);
+  assert.match(mig, /in schema public revoke execute on functions from anon, authenticated;/);
+  // Staff's Hide sticks, and the seller's Show refuses it.
+  assert.match(mig, /add column if not exists staff_hidden/);
+  assert.match(mig, /if coalesce\(p_active, false\) and v_hidden then/);
+  // At most 5 orders per phone number per hour, and place_order stays open to visitors (no grant change).
+  assert.match(mig, /interval '1 hour'/);
+  assert.match(mig, />= 5 then/);
+  assert.doesNotMatch(mig, /revoke[^;]*place_order/);
+
+  const sql = read("supabase/tests/access_check.sql");
+  const part = sql.slice(sql.indexOf("-- 9. Fixes from issue #5"), sql.indexOf("-- 10. The verdict."));
+  assert.ok(part.length > 0, "the issue #5 section is missing");
+  for (const line of [
+    "hides its own item",
+    "shows an item staff hid",
+    "item staff hid is still hidden",
+    "a 6th order from that phone",
+    "visitors can run it",
+    "visitors can still place an order"
+  ])
+    assert.ok(part.includes(line), `the access check has no line "${line}"`);
+  // The refusals are matched word for word, so a different error can't pass as "blocked".
+  assert.match(part, /'refused: WIZ staff hid this item/);
+  assert.match(part, /'refused: You placed several orders in the last hour/);
 });
