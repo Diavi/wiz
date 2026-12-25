@@ -244,6 +244,12 @@ reset role;
 select pg_temp.sign_in(null);
 insert into r (who, what, expect, result) values
   ('check', 'the corrected number is saved', 'FT1112223334', pg_temp.q(format('select pay_ref from public.orders where code = %L', (select result from r where what = 'placed an order'))));
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000cc');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('staff', 'clears a wrong payment number', '1', pg_temp.q(format('with u as (update public.orders set pay_ref = '''' where code = %L returning 1) select count(*)::text from u', (select result from r where what = 'placed an order'))));
+reset role;
+select pg_temp.sign_in(null);
 
 -- A function added later starts closed; the shop's own visitor steps stay open.
 reset role;

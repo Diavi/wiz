@@ -97,7 +97,8 @@ test("shop: an item's page explains price, delivery and returns, and whose ratin
   assert.match(box.textContent, /Shopee rating/);
 });
 
-test("desk: staff can correct an order's payment number and save it", async () => {
+// Opens the desk as staff with one made-up order, changes it with edit(box), presses Save and returns what was saved.
+async function deskSave(orderPatch, edit) {
   const order = {
     id: 7,
     code: "WIZ-AB23CD45",
@@ -108,23 +109,50 @@ test("desk: staff can correct an order's payment number and save it", async () =
     estimate: 100,
     final_price: 100,
     deposit_paid: false,
-    pay_ref: "FT1111",
+    pay_ref: "",
     step: 0,
     created_at: "2026-12-24T08:00:00Z",
     name: "Made up",
-    phone: "0900000000"
+    phone: "0900000000",
+    ...orderPatch
   };
   const w = await openPage(at("../admin.html"), [at("./.build/desk.js")], {
     mock: {staff: true, session: {user: {id: "u1"}}, orders: [order]}
   });
   const box = w.document.querySelector('details[data-c="WIZ-AB23CD45"]');
   assert.ok(box, "the order is on the desk");
-  const ref = box.querySelector('[data-f="pay_ref"]');
-  assert.equal(ref.value, "FT1111");
-  ref.value = "FT2222";
+  edit(box);
   box.querySelector('button[data-a="save"]').click();
   await settle(w);
   const upd = w.__calls.find(c => c.table === "orders" && c.op === "update");
   assert.ok(upd, "Save updates the order");
-  assert.equal(upd.value.pay_ref, "FT2222");
+  // The database column never takes null (empty text means no number), so Save must never send null.
+  assert.notEqual(upd.value.pay_ref, null);
+  return upd.value;
+}
+
+test("desk: staff can correct an order's payment number and save it", async () => {
+  const saved = await deskSave({pay_ref: "FT1111"}, box => {
+    const ref = box.querySelector('[data-f="pay_ref"]');
+    assert.equal(ref.value, "FT1111");
+    ref.value = "FT2222";
+  });
+  assert.equal(saved.pay_ref, "FT2222");
+});
+
+test("desk: saving an order with an empty payment box leaves the number alone", async () => {
+  // Regression (ChatGPT's review of d825b35): an empty box used to send null, which the database refuses.
+  const saved = await deskSave({pay_ref: ""}, box => {
+    assert.equal(box.querySelector('[data-f="pay_ref"]').value, "");
+    box.querySelector('[data-f="note"]').value = "Ships on Tuesday";
+  });
+  assert.equal(saved.note, "Ships on Tuesday");
+  assert.ok(!("pay_ref" in saved), "an unchanged payment number is not sent");
+});
+
+test("desk: staff can clear a wrong payment number", async () => {
+  const saved = await deskSave({pay_ref: "FT1111"}, box => {
+    box.querySelector('[data-f="pay_ref"]').value = "";
+  });
+  assert.equal(saved.pay_ref, "");
 });

@@ -28,7 +28,9 @@ STAFF_UID=00000000-0000-0000-0000-0000000000d2
 SHOP_ID=00000000-0000-0000-0000-00000000dddd
 TEST_PHOTO_BASE=https://fjopinlzsdsvwwyapqsk.supabase.co/storage/v1/object/public/photos/
 
-# The database check, run in the same transaction as every write and delete below.
+# The database check. It runs once before anything else, and again first thing in EVERY transaction below that
+# writes or deletes (setting up, the 8 orders, staff's Hide, the seller's Show and the clean-up), so if it fails
+# that transaction stops before it changes anything.
 GUARD="do \$guard\$
 begin
   if exists (select 1 from pg_roles where rolname = 'supabase_admin') then
@@ -83,6 +85,7 @@ SQL
 for i in $(seq 1 8); do
   "${PSQL[@]}" > "$WORK/order-$i.txt" 2>&1 <<SQL &
 begin;
+$GUARD
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select public.place_order('{"items":[{"pid":$ITEM,"qty":1}],"phone":"$PHONE","name":"Concurrency"}'::jsonb);
@@ -97,6 +100,7 @@ REFUSED=$({ grep -l "You placed several orders" "$WORK"/order-*.txt || true; } |
 # 2. Staff hides the item and keeps the change open for 2 seconds; half a second in, the seller presses Show.
 "${PSQL[@]}" > "$WORK/staff.txt" 2>&1 <<SQL &
 begin;
+$GUARD
 select set_config('request.jwt.claims', '{"sub":"$STAFF_UID","role":"authenticated"}', true);
 set local role authenticated;
 update public.products set active = false where id = $ITEM;
@@ -106,6 +110,7 @@ SQL
 sleep 0.5
 "${PSQL[@]}" > "$WORK/seller.txt" 2>&1 <<SQL || true
 begin;
+$GUARD
 select set_config('request.jwt.claims', '{"sub":"$SELLER_UID","role":"authenticated"}', true);
 set local role authenticated;
 select public.seller_set_active($ITEM, true);

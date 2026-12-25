@@ -98,7 +98,7 @@ test("the access check is for wiz-test only and tells permission denials from ot
   assert.match(sql, /Access check FAILED/);
   // Every group of checks starts from the owner and sets only its own sign-in.
   const groups = sql.match(/reset role;\nselect pg_temp\.sign_in\(/g) || [];
-  assert.equal(groups.length, 16);
+  assert.equal(groups.length, 17);
 });
 
 test("the access check proves one seller can't reach another seller's things", () => {
@@ -196,8 +196,15 @@ test("the concurrency check only runs on a disposable local copy, and checks it 
   assert.match(sh, /photo_base from public\.settings/);
   // The database check runs before anything else, and again in the same transaction as every write and delete.
   assert.ok(sh.indexOf('"${PSQL[@]}" -c "$GUARD"') < sh.indexOf("\ncleanup\n"), "the check comes first");
-  const writes = sh.split("begin;\n").slice(1);
-  assert.ok(writes.filter(b => /\b(insert|delete)\b/.test(b)).every(b => b.startsWith("$GUARD")));
+  // Every transaction starts with the check: the set-up, the 8 orders, staff's Hide, the seller's Show, the clean-up.
+  const txns = sh.split("begin;\n").slice(1);
+  assert.equal(txns.length, 5);
+  for (const t of txns)
+    assert.ok(t.startsWith("$GUARD\n"), `a transaction doesn't start with the check: ${t.slice(0, 60)}`);
+  // And the check raises (which stops that transaction) on a hosted database or a non-test photo address.
+  assert.match(sh, /raise exception 'Refused: this is a hosted Supabase database/);
+  assert.match(sh, /raise exception 'Refused: settings\.photo_base is not the test address/);
+  assert.match(sh, /ON_ERROR_STOP=1/);
   // Orders are deleted by the made-up shop, never by a phone number.
   assert.doesNotMatch(sh, /delete from public\.orders where regexp_replace/);
   assert.ok(!sh.includes(LIVE_REF), "it must not name the live database");

@@ -164,8 +164,12 @@ $("#list").addEventListener("click", async e => {
         deposit_paid: box.querySelector('[data-f="deposit_paid"]').checked
       };
       // Buyers can send the payment number only once (the database refuses a second), so staff correct it here.
+      // Only send it when staff changed it, and as text: the column never holds "null" (empty means none sent).
       const ref = box.querySelector('[data-f="pay_ref"]');
-      if (ref) patch.pay_ref = ref.value.trim().replace(/\s+/g, " ") || null;
+      if (ref) {
+        const v = ref.value.trim().replace(/\s+/g, " ");
+        if (v !== (o.pay_ref || "")) patch.pay_ref = v;
+      }
       await api.updateOrder(code, patch);
       await load();
       return;
