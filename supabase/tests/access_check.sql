@@ -37,11 +37,14 @@ end $$;
 create function pg_temp.ok(expect text, result text) returns boolean language sql immutable as $$
   select case expect
     when 'blocked' then result in ('0', 'false', 'none') or result like 'denied: %' or result like 'refused: %'
-    when 'order code' then result ~ '^WIZ-[A-Z0-9]{5}$'
+    when 'order code' then result ~ '^WIZ-[A-Z0-9]{8}$'
     when 'more than 0' then result ~ '^[0-9]+$' and result::int > 0
     else result = expect
   end
 $$;
+
+-- New functions start closed (issue #5), these three helpers too, so open them to the pretend visitors here.
+grant execute on function pg_temp.q(text), pg_temp.ok(text, text) to anon, authenticated;
 
 create temp table r (n serial, who text, what text, expect text, result text) on commit drop;
 grant all on r to anon, authenticated;
@@ -54,6 +57,7 @@ create function pg_temp.sign_in(sub text) returns void language sql as $$
                     case when sub is null then '{"role":"anon"}'
                          else json_build_object('sub', sub, 'role', 'authenticated')::text end, true);
 $$;
+grant execute on function pg_temp.sign_in(text) to anon, authenticated;
 
 -- A pretend buyer account (undone at the end).
 insert into auth.users (id, email, aud, role)
@@ -161,7 +165,103 @@ insert into r (who, what, expect, result) values
   ('seller A', 'B''s private papers file', 'blocked', pg_temp.q('select count(*)::text from storage.objects where bucket_id = ''seller-docs'' and name like ''00000000-0000-0000-0000-0000000000b1/%''')),
   ('seller A', 'edit B''s shop page', 'blocked', pg_temp.q('with u as (update public.sellers set about = ''Taken over'' where id = ''00000000-0000-0000-0000-00000000bbbb'' returning 1) select count(*)::text from u'));
 
--- 9. The verdict.
+-- 9. Fixes from issue #5: staff's Hide sticks, a limit on orders, the payment number, new functions start closed.
+--    A pretend staff member (undone at the end).
+reset role;
+select pg_temp.sign_in(null);
+insert into auth.users (id, email, aud, role)
+values ('00000000-0000-0000-0000-0000000000cc', 'access-check-staff@example.com', 'authenticated', 'authenticated');
+insert into public.admins (user_id) values ('00000000-0000-0000-0000-0000000000cc');
+
+-- Seller A can still hide and show its own item.
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('seller A', 'hides its own item', 'done', pg_temp.q(format('select ''done'' from (select public.seller_set_active(%s, false)) s', (select val from k where name = 'item A')))),
+  ('seller A', 'shows its own item again', 'done', pg_temp.q(format('select ''done'' from (select public.seller_set_active(%s, true)) s', (select val from k where name = 'item A'))));
+
+-- Staff hides seller A's item on the desk; seller A must not be able to show it again.
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000cc');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('staff', 'hides seller A''s item', '1', pg_temp.q(format('with u as (update public.products set active = false where id = %s returning 1) select count(*)::text from u', (select val from k where name = 'item A'))));
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('seller A', 'shows an item staff hid', 'refused: WIZ staff hid this item. Please message WIZ to show it again.', pg_temp.q(format('select ''done'' from (select public.seller_set_active(%s, true)) s', (select val from k where name = 'item A'))));
+reset role;
+select pg_temp.sign_in(null);
+insert into r (who, what, expect, result) values
+  ('check', 'item staff hid is still hidden', 'false', pg_temp.q(format('select active::text from public.products where id = %s', (select val from k where name = 'item A'))));
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000cc');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('staff', 'shows seller A''s item again', '1', pg_temp.q(format('with u as (update public.products set active = true where id = %s returning 1) select count(*)::text from u', (select val from k where name = 'item A'))));
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a1');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('seller A', 'hides it itself after staff showed it', 'done', pg_temp.q(format('select ''done'' from (select public.seller_set_active(%s, false)) s', (select val from k where name = 'item A'))));
+
+-- Someone not signed in places orders from one phone number: 5 in an hour work, the 6th is refused
+-- (also when the same number is typed with spaces).
+reset role;
+select pg_temp.sign_in(null);
+set local role anon;
+insert into r (who, what, expect, result) values
+  ('not signed in', '5 orders from one phone in an hour', '5', pg_temp.q(format(
+    'select count(public.place_order(%L::jsonb))::text from generate_series(1, 5)',
+    json_build_object('items', json_build_array(json_build_object('pid', (select id from public.products where active and review = 'approved' and colors = '[]' and sizes = '[]' order by id limit 1), 'qty', 1)), 'phone', '0900000077', 'name', 'Access Check')::text))),
+  ('not signed in', 'a 6th order from that phone', 'refused: You placed several orders in the last hour. Please wait a little, or message WIZ.', pg_temp.q(format(
+    'select public.place_order(%L::jsonb)',
+    json_build_object('items', json_build_array(json_build_object('pid', (select id from public.products where active and review = 'approved' and colors = '[]' and sizes = '[]' order by id limit 1), 'qty', 1)), 'phone', '0900 000 077', 'name', 'Access Check')::text)));
+
+-- The payment number (ChatGPT's review): the first number sent is kept, a second one is refused, and Track shows
+-- only its last 4 characters. Staff first gives the pretend buyer's order a final price, as on the desk.
+reset role;
+select pg_temp.sign_in(null);
+update public.orders set final_price = 100 where code = (select result from r where what = 'placed an order');
+insert into r (who, what, expect, result) values
+  ('check', 'an old 5-character code still fits', '1', pg_temp.q('with u as (insert into public.orders(code, market, items, item_count, currency, estimate, phone) values (''WIZ-ABCDE'', ''et'', ''[{}]'', 1, ''ETB'', 1, ''0900000088'') returning 1) select count(*)::text from u'));
+set local role anon;
+insert into r (who, what, expect, result) values
+  ('not signed in', 'sends a payment number', 'done', pg_temp.q(format('select ''done'' from (select public.submit_pay_ref(%L, ''FT9876543210'')) s', (select result from r where what = 'placed an order')))),
+  ('not signed in', 'replaces the payment number', 'refused: number already sent', pg_temp.q(format('select ''done'' from (select public.submit_pay_ref(%L, ''FT0000000000'')) s', (select result from r where what = 'placed an order')))),
+  ('not signed in', 'Track shows the payment number', '••••3210', pg_temp.q(format('select public.track(%L)->>''pay_ref''', (select result from r where what = 'placed an order'))));
+-- Staff corrects a wrong number on the desk (the desk saves it straight into the order, which only staff may do).
+reset role;
+select pg_temp.sign_in(null);
+insert into r (who, what, expect, result) values
+  ('check', 'the first payment number is kept', 'FT9876543210', pg_temp.q(format('select pay_ref from public.orders where code = %L', (select result from r where what = 'placed an order'))));
+
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000cc');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('staff', 'corrects the payment number', '1', pg_temp.q(format('with u as (update public.orders set pay_ref = ''FT1112223334'' where code = %L returning 1) select count(*)::text from u', (select result from r where what = 'placed an order'))));
+reset role;
+select pg_temp.sign_in(null);
+insert into r (who, what, expect, result) values
+  ('check', 'the corrected number is saved', 'FT1112223334', pg_temp.q(format('select pay_ref from public.orders where code = %L', (select result from r where what = 'placed an order'))));
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000cc');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('staff', 'clears a wrong payment number', '1', pg_temp.q(format('with u as (update public.orders set pay_ref = '''' where code = %L returning 1) select count(*)::text from u', (select result from r where what = 'placed an order'))));
+reset role;
+select pg_temp.sign_in(null);
+
+-- A function added later starts closed; the shop's own visitor steps stay open.
+reset role;
+select pg_temp.sign_in(null);
+create function public.zz_access_check_probe() returns int language sql as 'select 1';
+insert into r (who, what, expect, result) values
+  ('new function', 'visitors can run it', 'false', pg_temp.q('select has_function_privilege(''anon'', ''public.zz_access_check_probe()'', ''execute'')::text')),
+  ('new function', 'signed-in users can run it', 'false', pg_temp.q('select has_function_privilege(''authenticated'', ''public.zz_access_check_probe()'', ''execute'')::text')),
+  ('shop', 'visitors can still place an order', 'true', pg_temp.q('select has_function_privilege(''anon'', ''public.place_order(jsonb)'', ''execute'')::text')),
+  ('shop', 'visitors can still track an order', 'true', pg_temp.q('select has_function_privilege(''anon'', ''public.track(text)'', ''execute'')::text'));
+
+-- 10. The verdict.
 reset role;
 select pg_temp.sign_in(null);
 select n, who, what, expect, result, pg_temp.ok(expect, result) as ok from r order by n;

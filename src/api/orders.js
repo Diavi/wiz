@@ -3,7 +3,7 @@ import {sb, ok, publicUrl} from "./client.js";
 import {shrink} from "../lib/photos.js";
 
 // The order goes through the database's place_order step, which looks up each item's shop and birr price itself,
-// so nobody can change a price in the browser. Returns the new order code, like WIZ-AB12C.
+// so nobody can change a price in the browser. Returns the new order code, like WIZ-AB23CD45.
 export async function createOrder(o) {
   return ok(await sb.rpc("place_order", {o}));
 }

@@ -25,8 +25,9 @@ function payBox(final, estimate, code, ref) {
 // The box where buyers type the transaction number after they pay. It goes to the order, and you check it on the desk.
 function refBox(code, ref) {
   const D = T[state.lang === "am" ? "am" : "en"];
+  // Once a number is sent, only staff can change it (the database refuses a second one), so a typo goes to WIZ.
   if (ref)
-    return `<div class="refok"><p style="margin:0">${esc(D.refSent(ref))}</p><button type="button" class="ghost" data-ref-edit>${esc(t("refChange"))}</button></div>`;
+    return `<div class="refok"><p style="margin:0">${esc(D.refSent(ref))}</p><p class="small" style="margin:6px 0 0">${esc(t("refFix"))}</p></div>`;
   return (
     `<form class="reff" data-code="${esc(code)}"><label for="refin">${esc(t("refT"))}</label>` +
     `<div class="refrow"><input id="refin" name="ref" maxlength="40" autocomplete="off" placeholder="${esc(t("refPh"))}"><button type="submit" class="p">${esc(t("refB"))}</button></div>` +
@@ -55,12 +56,4 @@ document.addEventListener("submit", async e => {
     b.disabled = false;
   }
 });
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-ref-edit]");
-  if (!b || !state.lastTrack) return;
-  b.closest(".refok").outerHTML = refBox(state.lastTrack.code, "");
-  const i = document.querySelector("#refin");
-  if (i) i.focus();
-});
-
 export {payBox};

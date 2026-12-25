@@ -8,7 +8,7 @@ import {bulk, renderBulk} from "./wholesale.js";
 
 // The screens. The part of the address after # says which screen shows:
 // #shop (the store, also #products), #wholesale, #estimate (the bag and checkout), #track, #account,
-// or an order code like #WIZ-AB12C (opens Track with that order).
+// or an order code like #WIZ-AB23CD45 (opens Track with that order).
 const VIEWS = {
   item: "v-item",
   shop: "v-shop",
