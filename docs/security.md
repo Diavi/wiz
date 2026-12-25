@@ -15,13 +15,15 @@ should happen, permission denials are kept apart from unexpected errors, and it 
 that didn't match. Because the test database is built from the same migration files, what passes there holds
 for live too.
 Last run on wiz-test on 24 Dec 2026, with `20261224180000_security_hardening.sql` in: all 53 lines passed. With
-`20261224190000_security_review_fixes.sql` the check has 58 lines; they passed on a local copy built from the
+`20261224190000_security_review_fixes.sql` the check has 60 lines; they passed on a local copy built from the
 migration files, and wait for that file to be on wiz-test. Run it again after any change to the migrations, and
 before each deploy.
 
 `supabase/tests/concurrency_check.sh` checks what happens when two people act at the same moment (8 orders from one
-phone at once; staff hiding an item while the seller presses Show). It needs several database connections at once,
-so it runs only on a local copy on your computer, and refuses any other database.
+phone at once; staff hiding an item while the seller presses Show, and the seller's Show must be refused). It needs
+several database connections at once, so it runs only on a disposable local copy on your computer. Before it
+changes anything it checks, inside the database, that it isn't a hosted Supabase project and that the photo
+address is the test one; it deletes only the made-up rows it added.
 
 ## Supabase's security check (Advisors > Security)
 
@@ -48,9 +50,10 @@ ChatGPT's review of PR #6 led to `20261224190000_security_review_fixes.sql`:
 5. **Items hidden before the fix.** Every seller item that was hidden counts as hidden by staff. If a seller had
    paused it themselves, staff can show it again on the desk.
 6. **The payment number.** The website keeps the first number a buyer sends; a second one is refused. A buyer who
-   typed it wrong messages WIZ. Track shows only the last 4 characters.
-7. **Longer order codes.** New codes have 8 characters (about 850 billion possibilities). Old 5-character codes
-   still work.
+   typed it wrong messages WIZ, and staff correct it on the desk (the Transaction no. box on the order, then Save).
+   Track shows only the last 4 characters.
+7. **Longer, unguessable order codes.** New codes have 8 characters (about 850 billion possibilities), from the
+   server's secure random source. Old 5-character codes still work.
 
 The Supabase warnings stay listed after this, because the 31 functions are still meant to be called.
 
@@ -64,7 +67,7 @@ The Supabase warnings stay listed after this, because the 31 functions are still
 ## Known limits
 
 - An order code works like a ticket: anyone who has it can see that order's progress and price (never the buyer's
-  name or phone) and can send the first payment number for it. New codes are random, 8 characters.
+  name or phone) and can send the first payment number for it. New codes are securely random, 8 characters.
 - The order limit is per phone number: someone who types a new number each time gets past it. A "prove you're human"
   check would stop that (later).
 - Later (issue #5): a rejected seller can apply again (staff still approves); move `is_admin` and `owns_order` out of

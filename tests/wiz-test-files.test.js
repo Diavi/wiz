@@ -98,7 +98,7 @@ test("the access check is for wiz-test only and tells permission denials from ot
   assert.match(sql, /Access check FAILED/);
   // Every group of checks starts from the owner and sets only its own sign-in.
   const groups = sql.match(/reset role;\nselect pg_temp\.sign_in\(/g) || [];
-  assert.equal(groups.length, 15);
+  assert.equal(groups.length, 16);
 });
 
 test("the access check proves one seller can't reach another seller's things", () => {
@@ -172,7 +172,10 @@ test("the review fixes (issue #5, ChatGPT) make the limit and the Hide safe at t
   assert.match(mig, /number already sent/);
   assert.match(mig, /right\(o\.pay_ref, 4\)/);
   // New codes have 8 characters, and the table still accepts the old 5-character ones.
-  assert.match(mig, /generate_series\(1, 8\)/);
+  assert.match(mig, /unnest\(array\[0, 2, 4, 9, 11, 13, 16, 18\]\)/);
+  // ...drawn from the server's secure random source, not the predictable random().
+  assert.match(mig, /uuid_send\(gen_random_uuid\(\)\)/);
+  assert.doesNotMatch(mig.replace(/--.*$/gm, ""), /\brandom\(\)/);
   assert.match(mig, /\^WIZ-\(\[A-Z0-9\]\{5\}\|\[A-Z0-9\]\{8\}\)\$/);
 
   const sql = read("supabase/tests/access_check.sql");
@@ -185,11 +188,21 @@ test("the review fixes (issue #5, ChatGPT) make the limit and the Hide safe at t
     assert.ok(sql.includes(line), `the access check has no line "${line}"`);
 });
 
-test("the concurrency check only runs on a database on this computer", () => {
+test("the concurrency check only runs on a disposable local copy, and checks it before every change", () => {
   const sh = read("supabase/tests/concurrency_check.sh");
-  assert.match(sh, /"" \| \/\* \| localhost \| 127\.0\.0\.1\) ;;/);
-  assert.match(sh, /is not this computer/);
-  assert.ok(!sh.includes(LIVE_REF) && !sh.includes(TEST_REF), "it must not name a hosted database");
+  // Only a database on this computer, and inside the database: not hosted Supabase, and the test photo address.
+  assert.match(sh, /\/\* \| localhost \| 127\.0\.0\.1\) ;;/);
+  assert.match(sh, /rolname = 'supabase_admin'/);
+  assert.match(sh, /photo_base from public\.settings/);
+  // The database check runs before anything else, and again in the same transaction as every write and delete.
+  assert.ok(sh.indexOf('"${PSQL[@]}" -c "$GUARD"') < sh.indexOf("\ncleanup\n"), "the check comes first");
+  const writes = sh.split("begin;\n").slice(1);
+  assert.ok(writes.filter(b => /\b(insert|delete)\b/.test(b)).every(b => b.startsWith("$GUARD")));
+  // Orders are deleted by the made-up shop, never by a phone number.
+  assert.doesNotMatch(sh, /delete from public\.orders where regexp_replace/);
+  assert.ok(!sh.includes(LIVE_REF), "it must not name the live database");
+  // It checks that the seller's Show was refused, not only that the item ended hidden.
+  assert.match(sh, /grep -q "WIZ staff hid this item"/);
+  assert.match(sh, /\[ "\$SELLER" = refused \]/);
   assert.match(sh, /expected 5 saved, 3 refused/);
-  assert.match(sh, /still hidden/);
 });

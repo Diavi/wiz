@@ -96,3 +96,35 @@ test("shop: an item's page explains price, delivery and returns, and whose ratin
   assert.match(box.querySelector(".itinfo").textContent, /Price:.*Delivery:.*customs.*Returns:/s);
   assert.match(box.textContent, /Shopee rating/);
 });
+
+test("desk: staff can correct an order's payment number and save it", async () => {
+  const order = {
+    id: 7,
+    code: "WIZ-AB23CD45",
+    market: "et",
+    kind: "personal",
+    items: [{shop: "WIZ Market", name: "Test item", qty: 1, price: 100}],
+    item_count: 1,
+    estimate: 100,
+    final_price: 100,
+    deposit_paid: false,
+    pay_ref: "FT1111",
+    step: 0,
+    created_at: "2026-12-24T08:00:00Z",
+    name: "Made up",
+    phone: "0900000000"
+  };
+  const w = await openPage(at("../admin.html"), [at("./.build/desk.js")], {
+    mock: {staff: true, session: {user: {id: "u1"}}, orders: [order]}
+  });
+  const box = w.document.querySelector('details[data-c="WIZ-AB23CD45"]');
+  assert.ok(box, "the order is on the desk");
+  const ref = box.querySelector('[data-f="pay_ref"]');
+  assert.equal(ref.value, "FT1111");
+  ref.value = "FT2222";
+  box.querySelector('button[data-a="save"]').click();
+  await settle(w);
+  const upd = w.__calls.find(c => c.table === "orders" && c.op === "update");
+  assert.ok(upd, "Save updates the order");
+  assert.equal(upd.value.pay_ref, "FT2222");
+});

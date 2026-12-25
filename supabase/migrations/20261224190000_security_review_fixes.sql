@@ -60,8 +60,9 @@ $function$;
 
 -- 5. place_order: (a) orders from the same phone number now wait in line (a lock just for that number), so two
 --    orders sent at the same moment can't both slip under the limit of 5 an hour; (b) new order codes have 8
---    characters instead of 5 (about 850 billion possibilities instead of 28 million), so guessing a code is
---    practically impossible. Old 5-character codes keep working. Everything else is the same as before.
+--    characters instead of 5 (about 850 billion possibilities instead of 28 million), drawn from a secure random
+--    source, so guessing a code is practically impossible. Old 5-character codes keep working. Everything else is
+--    the same as before.
 -- The orders table only allowed 5-character codes, so it now allows 5 (old orders) or 8 (new ones).
 alter table public.orders drop constraint orders_code_check;
 alter table public.orders add constraint orders_code_check check (code ~ '^WIZ-([A-Z0-9]{5}|[A-Z0-9]{8})$');
@@ -72,7 +73,7 @@ declare
   v_kind text := coalesce(nullif(o->>'kind', ''), 'personal');
   v_phone text := left(trim(coalesce(o->>'phone', '')), 30);
   v_items jsonb := '[]'; v_total bigint := 0; v_n int := 0; v_market text;
-  it jsonb; v_qty int; v_color text; v_fit text; p record; v_code text; abc text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  it jsonb; v_qty int; v_color text; v_fit text; p record; v_code text; v_rnd bytea; abc text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 begin
   if v_kind not in ('personal', 'wholesale') then raise exception 'Please try again'; end if;
   if jsonb_typeof(o->'items') is distinct from 'array' or jsonb_array_length(o->'items') not between 1 and 60 then raise exception 'Your bag is empty'; end if;
@@ -108,7 +109,11 @@ begin
   if v_n > 1000 then raise exception 'Too many pieces in one order'; end if;
   for i in 1..5 loop
     -- 8 characters from 31 letters and digits (no 0/O, 1/I/L, so a code read aloud can't be mixed up).
-    v_code := 'WIZ-' || (select string_agg(substr(abc, 1 + floor(random() * 31)::int, 1), '') from generate_series(1, 8));
+    -- The randomness comes from gen_random_uuid(), which uses the server's secure random source (random() is
+    -- predictable). Two random bytes per character, skipping the uuid's fixed version bytes (6 and 8, 22 and 24).
+    v_rnd := uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid());
+    v_code := 'WIZ-' || (select string_agg(substr(abc, 1 + ((get_byte(v_rnd, t.i) << 8) + get_byte(v_rnd, t.i + 1)) % 31, 1), '' order by t.n)
+                         from unnest(array[0, 2, 4, 9, 11, 13, 16, 18]) with ordinality as t(i, n));
     begin
       insert into public.orders (code, market, kind, items, item_count, currency, estimate, name, phone, city, buyer_note, user_id)
       values (v_code, v_market, v_kind, v_items, v_n, 'ETB', v_total, left(trim(coalesce(o->>'name', '')), 100), v_phone,

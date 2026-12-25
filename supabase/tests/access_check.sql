@@ -230,10 +230,20 @@ insert into r (who, what, expect, result) values
   ('not signed in', 'sends a payment number', 'done', pg_temp.q(format('select ''done'' from (select public.submit_pay_ref(%L, ''FT9876543210'')) s', (select result from r where what = 'placed an order')))),
   ('not signed in', 'replaces the payment number', 'refused: number already sent', pg_temp.q(format('select ''done'' from (select public.submit_pay_ref(%L, ''FT0000000000'')) s', (select result from r where what = 'placed an order')))),
   ('not signed in', 'Track shows the payment number', '••••3210', pg_temp.q(format('select public.track(%L)->>''pay_ref''', (select result from r where what = 'placed an order'))));
+-- Staff corrects a wrong number on the desk (the desk saves it straight into the order, which only staff may do).
 reset role;
 select pg_temp.sign_in(null);
 insert into r (who, what, expect, result) values
   ('check', 'the first payment number is kept', 'FT9876543210', pg_temp.q(format('select pay_ref from public.orders where code = %L', (select result from r where what = 'placed an order'))));
+
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000cc');
+set local role authenticated;
+insert into r (who, what, expect, result) values
+  ('staff', 'corrects the payment number', '1', pg_temp.q(format('with u as (update public.orders set pay_ref = ''FT1112223334'' where code = %L returning 1) select count(*)::text from u', (select result from r where what = 'placed an order'))));
+reset role;
+select pg_temp.sign_in(null);
+insert into r (who, what, expect, result) values
+  ('check', 'the corrected number is saved', 'FT1112223334', pg_temp.q(format('select pay_ref from public.orders where code = %L', (select result from r where what = 'placed an order'))));
 
 -- A function added later starts closed; the shop's own visitor steps stay open.
 reset role;

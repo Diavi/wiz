@@ -89,7 +89,7 @@ function card(o) {
     <div><label>Note the buyer sees</label><input data-f="note" value="${esc(o.note || "")}" placeholder="e.g. Ships on Tuesday"></div>
   </div>
   ${o.final_price == null && !o.deposit_paid ? `<p class="small" style="margin:-4px 0 12px">Save a final price after you confirm it with the buyer. Only then can the buyer send their payment number on Track.</p>` : ""}
-  ${o.pay_ref ? `<div class="kv"><div><span>Transaction no.</span><b style="overflow-wrap:anywhere">${esc(o.pay_ref)}</b></div></div>` : ""}
+  ${o.final_price != null || o.pay_ref ? `<div class="row"><div><label>Transaction no. (buyers send it once; fix a wrong one here, then Save)</label><input data-f="pay_ref" maxlength="40" autocomplete="off" value="${esc(o.pay_ref || "")}" placeholder="None sent yet"></div></div>` : ""}
   ${o.pay_ref && !o.deposit_paid ? `<p class="small" style="margin:0 0 8px">The buyer says they paid. Find this number in your telebirr or bank app, check the amount, then press Mark paid.</p><div class="acts" style="margin:0 0 12px"><button type="button" class="p" data-a="paid">Mark paid</button></div>` : ""}
   <label class="chk"><input data-f="deposit_paid" type="checkbox" ${o.deposit_paid ? "checked" : ""}> Payment received</label>
   <div class="acts" style="margin:8px 0 18px"><button type="button" data-a="save">Save</button><span class="small" data-ok></span></div>
@@ -158,11 +158,15 @@ $("#list").addEventListener("click", async e => {
   try {
     if (a === "save") {
       const fp = box.querySelector('[data-f="final_price"]').value;
-      await api.updateOrder(code, {
+      const patch = {
         final_price: fp === "" ? null : Math.round(+fp),
         note: box.querySelector('[data-f="note"]').value.trim(),
         deposit_paid: box.querySelector('[data-f="deposit_paid"]').checked
-      });
+      };
+      // Buyers can send the payment number only once (the database refuses a second), so staff correct it here.
+      const ref = box.querySelector('[data-f="pay_ref"]');
+      if (ref) patch.pay_ref = ref.value.trim().replace(/\s+/g, " ") || null;
+      await api.updateOrder(code, patch);
       await load();
       return;
     }
